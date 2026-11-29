@@ -87,7 +87,7 @@ h3{font-weight:800;letter-spacing:-.02em}
 .progressbar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,rgba(255,255,255,.75),#fff);box-shadow:0 0 14px rgba(255,255,255,.8);transition:width .8s cubic-bezier(.2,.8,.2,1)}
 
 /* Badges & buttons */
-.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:900;letter-spacing:.08em;border:1px solid transparent}
+.badge{white-space:nowrap;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:900;letter-spacing:.08em;border:1px solid transparent}
 .high{background:var(--redD);color:#ff8f9a;border-color:rgba(255,93,108,.3)}
 .low{background:rgba(198,255,26,.15);color:#8fbcff;border-color:rgba(198,255,26,.3)}
 .rest{background:var(--greenD);color:#86f5bd;border-color:rgba(46,204,128,.3)}
@@ -409,6 +409,29 @@ input:focus,select:focus,textarea:focus{border-color:var(--volt);box-shadow:0 0 
 input[type=time]{color-scheme:dark}
 @media(max-width:620px){.cal-opts{grid-template-columns:1fr}.cal-export .form-grid{grid-template-columns:1fr 1fr!important}.cal-export .form-grid label:first-child{grid-column:1/-1}}
 
+/* Split picker */
+.split-pick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0 14px}
+.split-opt{display:flex;flex-direction:column;gap:8px;text-align:left;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--panel2);color:#fff}
+.split-opt.on{border-color:var(--volt);background:rgba(198,255,26,.07);box-shadow:0 0 26px -10px rgba(198,255,26,.6)}
+.so-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.so-top b{font-family:var(--cond);font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:.01em}
+.so-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--lineStrong);flex:0 0 auto}
+.split-opt.on .so-radio{border-color:var(--volt);background:radial-gradient(var(--volt) 45%,transparent 50%)}
+.so-desc{font-size:12.5px;color:var(--muted);line-height:1.35}
+.so-week{display:flex;gap:4px}
+.so-week i{font-style:normal;font-size:10px;font-weight:900;width:22px;height:22px;border-radius:7px;display:grid;place-items:center}
+.so-week i.high{background:rgba(255,93,108,.18);color:#ff8f9a}
+.so-week i.low{background:rgba(120,190,255,.16);color:#9cd0ff}
+.so-week i.rest{background:rgba(255,255,255,.06);color:var(--muted)}
+@media(max-width:620px){.split-pick{grid-template-columns:1fr}}
+
+.rx{margin-left:auto;font-size:12px;font-weight:800;color:var(--volt);white-space:nowrap;padding:5px 9px;border-radius:9px;background:rgba(198,255,26,.08);border:1px solid rgba(198,255,26,.2);font-variant-numeric:tabular-nums}
+.rx-inline{color:var(--volt);font-weight:800}
+.karate-note{margin-top:10px;padding:11px 14px;border-radius:14px;background:rgba(198,255,26,.06);border:1px dashed rgba(198,255,26,.3);font-size:13px;color:#dfe6d0}
+.karate-note b{color:var(--volt);text-transform:uppercase;letter-spacing:.12em;font-size:10.5px;margin-right:6px}
+.karate-note.alt{background:rgba(255,255,255,.03);border-color:var(--line);color:var(--muted)}
+.day-sum{margin-top:8px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -494,6 +517,8 @@ input[type=time]{color-scheme:dark}
   <section id="plan" class="screen">
     <div class="card">
       <h2>Plan</h2>
+      <div class="eyebrow" style="margin-top:6px">Current split</div>
+      <div class="split-pick" id="splitPick"></div>
       <p class="sub">Flick through the weeks. Each day shows its phase and training focus. Tap a focus to see the previous full session.</p>
       <div class="week-nav">
         <button type="button" class="btn ghost" id="prevWeek">← Previous</button>
@@ -559,7 +584,7 @@ input[type=time]{color-scheme:dark}
             <select id="newExerciseFocus">
               <option>Push Strength</option><option>Push Power</option>
               <option>Pull Strength</option><option>Pull Power</option>
-              <option>Lower Strength</option><option>Lower Power</option>
+              <option>Lower Strength</option><option>Lower Power</option><option>Lower Accessories</option>
               <option>Aerobic Base</option><option>Conditioning</option>
               <option>Skill</option><option>Mobility</option><option>Recovery</option>
               <option>Core</option><option>Power</option>
@@ -675,7 +700,34 @@ let exerciseDefs={
   'Core Circuit':{metrics:['reps','weight added (kg)'],group:'Core'},
   'Broad Jump':{metrics:['distance (m)','reps'],group:'Power'},
   'Hops':{metrics:['reps','sets'],group:'Power'},
-  'Med Ball Throw':{metrics:['distance (m)','kg'],group:'Power'}
+  'Med Ball Throw':{metrics:['distance (m)','kg'],group:'Power'},
+  'Dynamic Warm-up':{metrics:['time (min)'],group:'Mobility'},
+  'Sprints':{metrics:['time (s)','distance (m)'],group:'Lower Power'},
+  'Hops & Bounds':{metrics:['contacts','sets'],group:'Lower Power'},
+  'Max-height Jumps':{metrics:['height (cm)','reps'],group:'Lower Power'},
+  'Belt Squat':{metrics:['kg','reps'],group:'Lower Strength'},
+  'Explosive Belt Squats':{metrics:['kg','reps'],group:'Lower Power'},
+  'Romanian Deadlift':{metrics:['kg','reps'],group:'Lower Strength'},
+  'Single-leg Lunges':{metrics:['kg','reps'],group:'Lower Accessories'},
+  'Weighted Calf Raises':{metrics:['kg','reps'],group:'Lower Accessories'},
+  'Hamstring Curls':{metrics:['kg','reps'],group:'Lower Accessories'},
+  'Weighted Shin Stretch':{metrics:['kg','time (s)'],group:'Mobility'},
+  'Weighted Dips':{metrics:['kg','reps'],group:'Push Strength'},
+  'Seated Overhead Press':{metrics:['kg','reps'],group:'Push Strength'},
+  'Chest-supported Rows':{metrics:['kg','reps'],group:'Pull Strength'},
+  'Bicep Curls':{metrics:['kg','reps'],group:'Pull Strength'},
+  'Med Ball Chest Throws':{metrics:['kg','reps'],group:'Push Power'},
+  'Rotational Med Ball Throws':{metrics:['kg','reps'],group:'Power'},
+  'Plyometric Push-ups':{metrics:['reps','sets'],group:'Push Power'},
+  'Hanging Leg Raises':{metrics:['reps','sets'],group:'Core'},
+  'Weighted Sit-ups':{metrics:['kg','reps'],group:'Core'},
+  'Russian Twists (BB/DB)':{metrics:['kg','reps'],group:'Core'},
+  'Zone 2 Bike':{metrics:['time (min)','avg HR'],group:'Aerobic Base'},
+  'Stretching':{metrics:['time (min)'],group:'Mobility'},
+  'Sport-specific Speed':{metrics:['time (min)','RPE'],group:'Skill'},
+  'Reactive Footwork':{metrics:['time (min)','RPE'],group:'Skill'},
+  'Competitive Kumite':{metrics:['rounds','RPE'],group:'Skill'},
+  'Air Bike Intervals':{metrics:['rounds','RPE'],group:'Anaerobic Training'}
 };
 
 const sessions={
@@ -701,6 +753,47 @@ const sessions={
   Sun:{type:'REST',green:[],amber:[]}
 };
 
+// ===== Training splits =====
+const highLowSplit={
+  // Athlete OS — Green Phase: "Armour the upper. Athlete the lower." 3 HIGH · 3 LOW · 1 REST.
+  // Jack's edits: Russian twists after sit-ups (Tue/Fri), rows matched to bench (3 sets), single-leg lunges on Wednesday.
+  Mon:{type:'HIGH',title:'Lower Strength & Power',karate:'Maximum intensity.',
+    green:['Dynamic Warm-up','Sprints','Broad Jump','Hops & Bounds','Belt Squat','Romanian Deadlift','Hanging Leg Raises'],
+    rx:{'Dynamic Warm-up':'10–15 min','Sprints':'75m','Broad Jump':'5 reps','Hops & Bounds':'15 contacts','Belt Squat':'3 × 3–5','Romanian Deadlift':'3 × 5–8','Hanging Leg Raises':'3 × 8–12'}},
+  Tue:{type:'LOW',title:'Upper Armour A',tag:'Strength',karate:'Light technical training.',summary:'16 working sets · 30 min aerobic',
+    green:['Zone 2 Run','Bench Press','Weighted Pull Ups','Weighted Dips','Chest-supported Rows','Weighted Sit-ups','Russian Twists (BB/DB)','Zone 2 Run','Stretching'],
+    rx:{'Zone 2 Run':'10 min + 20 min','Bench Press':'3 × 3–5','Weighted Pull Ups':'3 × 3–5','Weighted Dips':'3 × 5','Chest-supported Rows':'3 × 6–8','Weighted Sit-ups':'2 × 10','Russian Twists (BB/DB)':'2 × 10 each side','Stretching':'5–10 min'}},
+  Wed:{type:'LOW',title:'Lower Accessories & Mobility',tag:'Active recovery',karate:'Light technical & tactical training.',summary:'6 working sets · 45 min aerobic',
+    green:['Zone 2 Bike','Single-leg Lunges','Weighted Calf Raises','Hamstring Curls','Weighted Shin Stretch','Mobility Session'],
+    rx:{'Zone 2 Bike':'45 min','Single-leg Lunges':'2 × 8 each leg','Weighted Calf Raises':'2 × 12','Hamstring Curls':'2 × 10','Weighted Shin Stretch':'Light & controlled','Mobility Session':'45 min'}},
+  Thu:{type:'HIGH',title:'Full Power',tag:'Explosiveness',karate:'Maximum intensity, reduced volume.',
+    green:['Dynamic Warm-up','Max-height Jumps','Broad Jump','Hops & Bounds','Rotational Med Ball Throws','Med Ball Chest Throws','Explosive Belt Squats','Plyometric Push-ups'],
+    rx:{'Dynamic Warm-up':'10–15 min','Max-height Jumps':'10 reps','Broad Jump':'5 reps','Hops & Bounds':'15 contacts','Rotational Med Ball Throws':'10 reps','Med Ball Chest Throws':'10 reps','Explosive Belt Squats':'3 × 5','Plyometric Push-ups':'3 × 5'}},
+  Fri:{type:'LOW',title:'Upper Armour B',tag:'Hypertrophy',karate:'Light technical training.',summary:'14 working sets · 30 min aerobic',
+    green:['Zone 2 Run','Weighted Dips','Weighted Pull Ups','Seated Overhead Press','Bicep Curls','Weighted Sit-ups','Russian Twists (BB/DB)','Zone 2 Run','Stretching'],
+    rx:{'Zone 2 Run':'10 min + 20 min','Weighted Dips':'3 × 8–10','Weighted Pull Ups':'3 × 8–10','Seated Overhead Press':'2 × 8–10','Bicep Curls':'2 × 10–12','Weighted Sit-ups':'2 × 15','Russian Twists (BB/DB)':'2 × 10 each side','Stretching':'5–10 min'}},
+  Sat:{type:'HIGH',title:'Athletic Performance & Anaerobic',karate:'Competitive kumite.',
+    extra:'Air bike: 20 s hard / 40 s easy · start 6 rounds, build to 10 · RPE 9/10. Reduce or skip after particularly demanding kumite.',
+    green:['Dynamic Warm-up','Sprints','Sport-specific Speed','Reactive Footwork','Competitive Kumite','Air Bike Intervals','Stretching'],
+    rx:{'Dynamic Warm-up':'10–15 min','Sprints':'75m','Air Bike Intervals':'6–10 rounds','Stretching':'5–10 min'}},
+  Sun:{type:'REST',title:'Rest',tag:'Full recovery',karate:'',extra:'Optional walking and gentle stretching.',green:[]}
+};
+const SPLITS={
+  original:{name:'Original split',short:'Original',desc:'Your Green / Amber programme from September.',days:sessions},
+  highlow:{name:'High / Low split',short:'High / Low',desc:'Green Phase: armour the upper, athlete the lower. Hard days hard, easy days easy.',days:highLowSplit}
+};
+
+function splitDayFor(date){return activeSplitDays()[['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()]]||{}}
+function rxFor(day,ex){return day?.rx?.[ex]||''}
+function dayInfoHtml(day){
+  const bits=[];
+  if(day.karate)bits.push(`<div class="karate-note"><b>Karate</b> ${day.karate}</div>`);
+  if(day.extra)bits.push(`<div class="karate-note alt">${day.extra}</div>`);
+  if(day.summary)bits.push(`<div class="day-sum">${day.summary}</div>`);
+  return bits.join('');
+}
+function activeSplitKey(){return SPLITS[state?.activeSplit]?state.activeSplit:'original'}
+function activeSplitDays(){return SPLITS[activeSplitKey()].days}
 
 let planWeekOffset=0;
 function startOfWeek(base){
@@ -994,10 +1087,10 @@ function renderHomeDash(){
   ].map(([k,v])=>`<div class="stat"><div class="stat-v">${v}</div><div class="stat-k">${k}</div></div>`).join('');
 }
 function renderHomeSession(){
-  const date=new Date(),key=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()],phase=phaseForDate(date).toLowerCase(),day=sessions[key],list=(day[phase]||day.amber||day.green||[]);
+  const date=new Date(),key=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()],phase=phaseForDate(date).toLowerCase(),day=activeSplitDays()[key],list=[...new Set(day[phase]||day.amber||day.green||[])];
   const badge=document.getElementById('todayBadge');badge.className='badge '+(day.type==='HIGH'?'high':day.type==='LOW'?'low':'rest');badge.textContent='● '+day.type+' DAY';
-  document.getElementById('todaySummary').textContent=key+' · '+day.type.charAt(0)+day.type.slice(1).toLowerCase()+' day';
-  document.getElementById('homeSessionList').innerHTML=list.length?list.map((ex,i)=>`<div class="exercise-row"><span class="ex-num">${String(i+1).padStart(2,'0')}</span><div><div class="name">${ex}</div><div class="meta">${focusForExercise(ex)}</div></div></div>`).join(''):'<div class="exercise-row"><div class="name">Rest / recovery</div></div>';
+  document.getElementById('todaySummary').textContent=(day.title?day.title+' · ':key+' · '+day.type.charAt(0)+day.type.slice(1).toLowerCase()+' day · ')+SPLITS[activeSplitKey()].short;
+  document.getElementById('homeSessionList').innerHTML=list.length?list.map((ex,i)=>`<div class="exercise-row"><span class="ex-num">${String(i+1).padStart(2,'0')}</span><div style="flex:1"><div class="name">${ex}</div><div class="meta">${focusForExercise(ex)}</div></div>${rxFor(day,ex)?`<span class="rx">${rxFor(day,ex)}</span>`:''}</div>`).join('')+dayInfoHtml(day):'<div class="exercise-row"><div class="name">Rest / recovery</div></div>'+dayInfoHtml(day);
   document.getElementById('sessionBox').innerHTML=list.length?list.map(x=>`<label style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)"><input type="checkbox" style="width:20px;margin:0"> <span>${x}</span></label>`).join(''):'<p class="sub">No planned training today.</p>';
 }
 function parseDisplayDateToDate(v){const p=String(v||'').split('/').map(Number);return p.length===3&&p.every(Number.isFinite)?new Date(p[2],p[1]-1,p[0],12):null}
@@ -1021,7 +1114,7 @@ function previousDateForFocus(focus,beforeDate){
   return dates.length?dates[0][0]:null;
 }
 
-function plannedSessionForDate(date){const key=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()],day=sessions[key],phase=phaseForDate(date).toLowerCase();const a=state.comps.find(c=>c.type==='A'&&sameDate(parseDateLocal(c.date),date)),b=state.comps.find(c=>c.type==='B'&&sameDate(parseDateLocal(c.date),date));if(a)return {type:'A COMP',phase:'RED',list:[a.name],competition:true};if(b)return {type:'B COMP',phase:'RED',list:[b.name],competition:true};const mini=bMiniTaperForDate(date);if(mini?.days===2)return {type:'PRIMER',phase:'RED · MINI TAPER',list:['Speed / intensity primer','Reduced volume'],competition:false};if(mini?.days===1)return {type:'PRE-COMP',phase:'RED · MINI TAPER',list:['Mobility','Activation','Technical feel'],competition:false};const sessionPhase=phase==='red'?'amber':phase;return {type:day?.type||'REST',phase:phase.toUpperCase(),list:(day&&(day[sessionPhase]||day.green))||[],competition:false}}
+function plannedSessionForDate(date){const key=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()],day=activeSplitDays()[key],phase=phaseForDate(date).toLowerCase();const a=state.comps.find(c=>c.type==='A'&&sameDate(parseDateLocal(c.date),date)),b=state.comps.find(c=>c.type==='B'&&sameDate(parseDateLocal(c.date),date));if(a)return {type:'A COMP',phase:'RED',list:[a.name],competition:true};if(b)return {type:'B COMP',phase:'RED',list:[b.name],competition:true};const mini=bMiniTaperForDate(date);if(mini?.days===2)return {type:'PRIMER',phase:'RED · MINI TAPER',list:['Speed / intensity primer','Reduced volume'],competition:false};if(mini?.days===1)return {type:'PRE-COMP',phase:'RED · MINI TAPER',list:['Mobility','Activation','Technical feel'],competition:false};const sessionPhase=phase==='red'?'amber':phase;return {type:day?.type||'REST',phase:phase.toUpperCase(),list:(day&&(day[sessionPhase]||day.green))||[],competition:false}}
 function renderCalendarSelectedDate(dateISO){const box=document.getElementById('calendarSession'),date=parseDateLocal(dateISO),plan=plannedSessionForDate(date),dateUK=date.toLocaleDateString('en-GB'),logged=logsForDate(dateUK);box.classList.add('open');box.innerHTML=`<b style="font-size:18px">${date.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</b><div class="sub" style="margin-top:3px">${plan.phase} · ${plan.type}</div><div style="margin-top:12px"><div class="estimate-label">Planned session</div>${plan.list.length?plan.list.map(ex=>`<div class="previous-exercise"><b>${ex}</b>${exerciseDefs[ex]?`<div class="sub" style="font-size:12px">${focusForExercise(ex)}</div>`:''}</div>`).join(''):'<div class="sub" style="margin-top:6px">Rest / recovery</div>'}</div>${logged.length?`<div style="margin-top:14px"><div class="estimate-label">Logged session</div><div class="previous-session">${renderDateSessionBreakdown(dateUK)}</div></div>`:''}`}
 
 function renderPlan(){
@@ -1053,7 +1146,7 @@ function renderPlan(){
         <div class="focus-head">
           <div>
             <b>${focus}</b>
-            <div class="sub" style="font-size:12px;margin-top:2px">${plan.list.filter(ex=>focusForExercise(ex)===focus).join(' · ')}</div>
+            <div class="sub" style="font-size:12px;margin-top:2px">${[...new Set(plan.list.filter(ex=>focusForExercise(ex)===focus))].map(ex=>{const r=plan.competition?'':rxFor(splitDayFor(date),ex);return r?`${ex} <span class="rx-inline">${r}</span>`:ex}).join(' · ')}</div>
           </div>
           <span class="muted">Previous ▾</span>
         </div>
@@ -1065,12 +1158,13 @@ function renderPlan(){
       <summary>
         <div>
           <b>${k} · ${date.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</b>
-          <div class="sub" style="margin-top:3px">${plan.phase}</div>
+          <div class="sub" style="margin-top:3px">${plan.phase}${!plan.competition&&splitDayFor(date).title&&plan.type!=='PRIMER'&&plan.type!=='PRE-COMP'?' · '+splitDayFor(date).title:''}</div>
         </div>
         <span class="badge ${plan.type==='HIGH'?'high':plan.type==='LOW'?'low':'rest'}">${plan.type}</span>
       </summary>
       <div class="plan-day-body">
         <div class="focus-list">${focusHtml}</div>
+        ${plan.competition||plan.type==='PRIMER'||plan.type==='PRE-COMP'?'':dayInfoHtml(splitDayFor(date))}
       </div>
     </details>`;
   }).join('');
@@ -1111,6 +1205,23 @@ function renderPlan(){
         <div class="previous-session">${breakdown||'<div class="sub">No matching exercises found.</div>'}</div>`;
     });
   });
+}
+
+function renderSplitPicker(){
+  const cur=activeSplitKey(),order=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  document.getElementById('splitPick').innerHTML=Object.entries(SPLITS).map(([k,s])=>`
+    <button type="button" class="split-opt ${k===cur?'on':''}" data-split="${k}" aria-pressed="${k===cur}">
+      <span class="so-top"><b>${s.name}</b><span class="so-radio"></span></span>
+      <span class="so-desc">${s.desc}</span>
+      <span class="so-week">${order.map(d=>`<i class="${(s.days[d].type||'REST').toLowerCase()}" title="${d}">${d.charAt(0)}</i>`).join('')}</span>
+    </button>`).join('');
+  document.querySelectorAll('[data-split]').forEach(b=>b.addEventListener('click',()=>{
+    if(b.dataset.split===activeSplitKey())return;
+    state.activeSplit=b.dataset.split;save();
+    renderSplitPicker();renderPlan();renderHomeSession();renderHomeDash();
+    if(typeof renderCalSummary==='function')renderCalSummary();
+    renderTrainingFocusOptions(false);
+  }));
 }
 
 function renderComps(){
@@ -1177,7 +1288,7 @@ function renderCustomExerciseList(){
 const ALL_TRAINING_FOCUSES=[
   'Push Strength','Push Power','Pull Strength','Pull Power',
   'Lower Strength','Lower Power','Aerobic Base','Anaerobic Training',
-  'Mobility','Core','Skill','Recovery','Conditioning','Power'
+  'Lower Accessories','Mobility','Core','Skill','Recovery','Conditioning','Power'
 ];
 
 function programmedFocusesForLogDate(){
@@ -1594,7 +1705,7 @@ document.getElementById('closeCalendar').addEventListener('click',e=>{e.stopProp
 
 document.getElementById('logDate').value=new Date().toISOString().slice(0,10);
 renderDate();
-initRestTimer();renderPhase();renderHomeSession();renderHomeDash();renderPlan();renderComps();populateExercises();renderProgress();
+initRestTimer();renderSplitPicker();renderPhase();renderHomeSession();renderHomeDash();renderPlan();renderComps();populateExercises();renderProgress();
 
 
 const exportBackupBtn=document.getElementById('exportBackupBtn');
@@ -1637,13 +1748,14 @@ function buildCalendarEvents(){
       const d=addDays(start,i),plan=plannedSessionForDate(d);
       if(plan.competition||!plan.list.length)continue;
       const focuses=uniqueFocusesForExercises(plan.list).filter(f=>f!=='Training');
-      const label=focuses.length?focuses.slice(0,3).join(' / ')+(focuses.length>3?' +':''):plan.list.slice(0,2).join(' / ');
+      const sd=splitDayFor(d),useMeta=sd.title&&(plan.type==='HIGH'||plan.type==='LOW');
+      const label=useMeta?sd.title:focuses.length?focuses.slice(0,3).join(' / ')+(focuses.length>3?' +':''):plan.list.slice(0,2).join(' / ');
       const s=new Date(d.getFullYear(),d.getMonth(),d.getDate(),hh,mm),e=new Date(s.getTime()+o.len*60000);
       const t=x=>`${ymd(x)}T${String(x.getHours()).padStart(2,'0')}${String(x.getMinutes()).padStart(2,'0')}00`;
       const icon=plan.type==='HIGH'?'🔴':plan.type==='LOW'?'🔵':'🟠';
       ev.push(['BEGIN:VEVENT',`UID:aos-session-${ymd(d)}@athlete-os`,`DTSTAMP:${stamp()}`,`DTSTART:${t(s)}`,`DTEND:${t(e)}`,
         `SUMMARY:${icsEsc(`${icon} ${plan.type} · ${label}`)}`,
-        `DESCRIPTION:${icsEsc(`${plan.phase} phase · ${plan.type} day\n\n`+plan.list.map((x,n)=>`${n+1}. ${x}`).join('\n')+'\n\nLog your sets in Athlete OS')}`,
+        `DESCRIPTION:${icsEsc(`${plan.phase} phase · ${plan.type} day\n\n`+[...new Set(plan.list)].map((x,n)=>`${n+1}. ${x}${useMeta&&rxFor(sd,x)?' — '+rxFor(sd,x):''}`).join('\n')+(useMeta&&sd.karate?`\n\nKarate: ${sd.karate}`:'')+(useMeta&&sd.extra?`\n${sd.extra}`:'')+'\n\nLog your sets in Athlete OS')}`,
         'CATEGORIES:Training','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT30M',`DESCRIPTION:${icsEsc(plan.type+' session in 30 min')}`,'END:VALARM','END:VEVENT']);
       counts.sessions++;
     }
