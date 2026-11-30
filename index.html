@@ -478,6 +478,26 @@ input[type=time]{color-scheme:dark}
 .dt-title{grid-column:1/-1;font-size:11.5px;font-weight:800;padding:0 2px 2px}
 .dt-title.t-high{color:#ff8f9a}.dt-title.t-low{color:#9cd0ff}.dt-title.t-rest{color:var(--muted)}
 
+.split-opt{cursor:pointer}
+.so-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.so-remove{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:5px 9px;font-size:11px;font-weight:800}
+.so-remove:hover{color:#ff8f9a;border-color:rgba(255,93,108,.4)}
+.split-add{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:18px;border:1.5px dashed rgba(198,255,26,.35);background:rgba(198,255,26,.03);color:var(--volt);font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:13px}
+.split-add span{font-size:20px;line-height:1;transition:transform .2s}
+.split-add.open span{transform:rotate(45deg)}
+.tpl-panel{grid-column:1/-1;display:none;padding:16px;border-radius:18px;background:rgba(5,10,18,.6);border:1px solid var(--line)}
+.tpl-panel.open{display:block;animation:rise .3s ease}
+.tpl-row{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line)}
+.tpl-row:first-of-type{border-top:none}
+.tpl-panel .eyebrow+.tpl-row{border-top:none}
+.tpl-main{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tpl-main b{font-family:var(--cond);font-size:20px;font-weight:800;text-transform:uppercase}
+.tpl-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px;font-size:11.5px;color:#c4ccd6;margin-top:2px}
+.tpl-days em{font-style:normal;color:var(--muted);font-weight:800;margin-right:5px}
+.tpl-row .btn{padding:10px 16px;flex:0 0 auto}
+.tpl-added{font-size:12px;font-weight:900;color:var(--volt);white-space:nowrap;padding-top:8px}
+@media(max-width:620px){.tpl-days{grid-template-columns:1fr}}
+
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -832,10 +852,39 @@ const highLowSplit={
     rx:{'Dynamic Warm-up':'10–15 min','Sprints':'75m','Air Bike Intervals':'6–10 rounds','Stretching':'5–10 min'}},
   Sun:{type:'REST',title:'Rest',tag:'Full recovery',karate:'',extra:'Optional walking and gentle stretching.',green:[]}
 };
-const SPLITS={
-  original:{name:'Original split',short:'Original',desc:'Your Green / Amber programme from September.',days:sessions},
-  highlow:{name:'High / Low split',short:'High / Low',desc:'Green Phase: armour the upper, athlete the lower. Hard days hard, easy days easy.',days:highLowSplit}
+// Helper: build a split day from [exercise, volume] pairs.
+function sd(type,title,pairs,extra){return {type,title,green:pairs.map(p=>p[0]),rx:Object.fromEntries(pairs.filter(p=>p[1])),...(extra||{})}}
+const REST_DAY={type:'REST',title:'Rest',green:[],extra:'Optional walking and gentle stretching.'};
+const SPLIT_TEMPLATES={
+  ppl:{name:'Push / Pull / Legs',short:'PPL',desc:'Six days: each pattern twice. Heavy A days alternate with lighter B days.',days:{
+    Mon:sd('HIGH','Push A · Heavy',[['Med Ball Chest Throws','3 × 5'],['Bench Press','4 × 3–5'],['Seated Overhead Press','3 × 5–6'],['Weighted Dips','3 × 5']]),
+    Tue:sd('LOW','Pull B · Volume',[['Weighted Pull Ups','3 × 8–10'],['Chest-supported Rows','3 × 8–10'],['Cable Rows','2 × 10–12'],['Bicep Curls','2 × 10–12'],['Zone 2 Run','30 min']]),
+    Wed:sd('HIGH','Legs A · Power & Strength',[['Dynamic Warm-up','10–15 min'],['Sprints','75m'],['Broad Jump','5 reps'],['Belt Squat','4 × 3–5'],['Romanian Deadlift','3 × 5–8'],['Hanging Leg Raises','3 × 8–12']]),
+    Thu:sd('LOW','Push B · Volume',[['Weighted Dips','3 × 8–10'],['Seated Overhead Press','3 × 8–10'],['Push-ups','2 × max'],['Weighted Sit-ups','2 × 12'],['Zone 2 Run','30 min']]),
+    Fri:sd('HIGH','Pull A · Heavy',[['Plyo BW Rows','3 × 5'],['Weighted Pull Ups','4 × 3–5'],['Chest-supported Rows','3 × 5–6'],['Russian Twists (BB/DB)','2 × 10 each side']]),
+    Sat:sd('LOW','Legs B · Accessories',[['Zone 2 Bike','45 min'],['Single-leg Lunges','3 × 8 each leg'],['Hamstring Curls','2 × 10'],['Weighted Calf Raises','2 × 12'],['Mobility Session','30 min']]),
+    Sun:REST_DAY}},
+  upperlower:{name:'Upper / Lower',short:'Upper / Lower',desc:'Four lifting days (two upper, two lower) plus an aerobic day and a conditioning day.',days:{
+    Mon:sd('HIGH','Upper A · Strength',[['Med Ball Chest Throws','3 × 5'],['Bench Press','4 × 3–5'],['Weighted Pull Ups','4 × 3–5'],['Chest-supported Rows','3 × 5–6'],['Seated Overhead Press','2 × 6–8']]),
+    Tue:sd('HIGH','Lower A · Power & Strength',[['Dynamic Warm-up','10–15 min'],['Sprints','75m'],['Broad Jump','5 reps'],['Belt Squat','4 × 3–5'],['Romanian Deadlift','3 × 5–8'],['Hanging Leg Raises','3 × 10']]),
+    Wed:sd('LOW','Aerobic & Mobility',[['Zone 2 Bike','45 min'],['Mobility Session','30 min']]),
+    Thu:sd('LOW','Upper B · Volume',[['Weighted Dips','3 × 8–10'],['Chest-supported Rows','3 × 8–10'],['Seated Overhead Press','2 × 8–10'],['Weighted Pull Ups','2 × 8–10'],['Bicep Curls','2 × 10–12'],['Weighted Sit-ups','2 × 12'],['Russian Twists (BB/DB)','2 × 10 each side']]),
+    Fri:sd('HIGH','Lower B · Speed & Single-leg',[['Dynamic Warm-up','10–15 min'],['Max-height Jumps','10 reps'],['Hops & Bounds','15 contacts'],['Explosive Belt Squats','3 × 5'],['Single-leg Lunges','3 × 6 each leg'],['Hamstring Curls','2 × 10']]),
+    Sat:sd('LOW','Conditioning',[['Zone 2 Run','40 min'],['Weighted Calf Raises','2 × 12'],['Stretching','10 min']]),
+    Sun:REST_DAY}},
+  fullbody:{name:'Full Body',short:'Full Body',desc:'Three full-body days (Mon / Wed / Fri) with easy aerobic and mobility days in between.',days:{
+    Mon:sd('HIGH','Full Body A',[['Dynamic Warm-up','10–15 min'],['Broad Jump','5 reps'],['Belt Squat','3 × 3–5'],['Bench Press','3 × 3–5'],['Weighted Pull Ups','3 × 3–5'],['Hanging Leg Raises','3 × 10']]),
+    Tue:sd('LOW','Aerobic & Mobility',[['Zone 2 Run','30 min'],['Mobility Session','30 min']]),
+    Wed:sd('HIGH','Full Body B',[['Dynamic Warm-up','10–15 min'],['Sprints','60m'],['Med Ball Chest Throws','3 × 5'],['Romanian Deadlift','3 × 5–8'],['Seated Overhead Press','3 × 6–8'],['Chest-supported Rows','3 × 6–8'],['Weighted Sit-ups','2 × 12']]),
+    Thu:sd('LOW','Aerobic & Mobility',[['Zone 2 Bike','45 min'],['Stretching','10 min']]),
+    Fri:sd('HIGH','Full Body C',[['Dynamic Warm-up','10–15 min'],['Max-height Jumps','10 reps'],['Rotational Med Ball Throws','10 reps'],['Single-leg Lunges','3 × 8 each leg'],['Weighted Dips','3 × 6–8'],['Weighted Pull Ups','3 × 6–8'],['Russian Twists (BB/DB)','2 × 10 each side']]),
+    Sat:sd('LOW','Aerobic & Accessories',[['Zone 2 Run','30 min'],['Weighted Calf Raises','2 × 12'],['Hamstring Curls','2 × 10'],['Mobility Session','20 min']]),
+    Sun:REST_DAY}}
 };
+const BUILTIN_SPLITS={
+  highlow:{name:'High / Low split',short:'High / Low',desc:'Green Phase: armour the upper, athlete the lower. Hard days hard, easy days easy.',days:highLowSplit,builtin:true}
+};
+function allSplits(){return {...BUILTIN_SPLITS,...(state?.customSplits||{})}}
 
 function splitDayFor(date){return activeSplitDays()[['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()]]||{}}
 function rxFor(day,ex){return day?.rx?.[ex]||''}
@@ -846,8 +895,8 @@ function dayInfoHtml(day){
   if(day.summary)bits.push(`<div class="day-sum">${day.summary}</div>`);
   return bits.join('');
 }
-function activeSplitKey(){return SPLITS[state?.activeSplit]?state.activeSplit:'original'}
-function activeSplitDays(){return SPLITS[activeSplitKey()].days}
+function activeSplitKey(){return allSplits()[state?.activeSplit]?state.activeSplit:'highlow'}
+function activeSplitDays(){return allSplits()[activeSplitKey()].days}
 
 let planWeekOffset=0;
 function startOfWeek(base){
@@ -900,6 +949,8 @@ const defaultState={
 let state;
 try{state=JSON.parse(localStorage.getItem(KEY))||structuredClone(defaultState)}catch(e){state=structuredClone(defaultState)}
 if(!state.customExercises)state.customExercises={};
+if(!state.customSplits)state.customSplits={};
+if(state.activeSplit==='original')state.activeSplit='highlow';
 function save(){localStorage.setItem(KEY,JSON.stringify(state))}
 
 const BACKUP_META_KEY='athleteOS_backupMeta';
@@ -949,6 +1000,8 @@ function restoreAthleteBackup(file){
       if(!confirm('Restore this backup? Your current Athlete OS data will be replaced.'))return;
       state=payload.appData;
       if(!state.customExercises)state.customExercises={};
+      if(!state.customSplits)state.customSplits={};
+      if(state.activeSplit==='original')state.activeSplit='highlow';
       save();location.reload();
     }catch(e){msg.textContent='That file is not a valid Athlete OS backup.'}
   };
@@ -1143,7 +1196,7 @@ function renderHomeDash(){
 function renderHomeSession(){
   const date=new Date(),key=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()],phase=phaseForDate(date).toLowerCase(),day=activeSplitDays()[key],list=[...new Set(day[phase]||day.amber||day.green||[])];
   const badge=document.getElementById('todayBadge');badge.className='badge '+(day.type==='HIGH'?'high':day.type==='LOW'?'low':'rest');badge.textContent='● '+day.type+' DAY';
-  document.getElementById('todaySummary').textContent=(day.title?day.title+' · ':key+' · '+day.type.charAt(0)+day.type.slice(1).toLowerCase()+' day · ')+SPLITS[activeSplitKey()].short;
+  document.getElementById('todaySummary').textContent=(day.title?day.title+' · ':key+' · '+day.type.charAt(0)+day.type.slice(1).toLowerCase()+' day · ')+allSplits()[activeSplitKey()].short;
   document.getElementById('homeSessionList').innerHTML=list.length?list.map((ex,i)=>`<div class="exercise-row"><span class="ex-num">${String(i+1).padStart(2,'0')}</span><div style="flex:1"><div class="name">${ex}</div><div class="meta">${focusForExercise(ex)}</div></div>${rxFor(day,ex)?`<span class="rx">${rxFor(day,ex)}</span>`:''}</div>`).join('')+dayInfoHtml(day):'<div class="exercise-row"><div class="name">Rest / recovery</div></div>'+dayInfoHtml(day);
   document.getElementById('sessionBox').innerHTML=list.length?list.map(x=>`<label style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)"><input type="checkbox" style="width:20px;margin:0"> <span>${x}</span></label>`).join(''):'<p class="sub">No planned training today.</p>';
 }
@@ -1261,21 +1314,50 @@ function renderPlan(){
   });
 }
 
+function applySplitChange(){
+  save();renderSplitPicker();renderPlan();renderHomeSession();renderHomeDash();
+  if(typeof renderCalDayTimes==='function')renderCalDayTimes();
+  if(typeof renderCalSummary==='function')renderCalSummary();
+  renderTrainingFocusOptions(false);renderProgress();
+}
+let addSplitOpen=false;
+function weekDots(days){return ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<i class="${(days[d]?.type||'REST').toLowerCase()}" title="${d}${days[d]?.title?' · '+days[d].title:''}">${d.charAt(0)}</i>`).join('')}
 function renderSplitPicker(){
-  const cur=activeSplitKey(),order=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-  document.getElementById('splitPick').innerHTML=Object.entries(SPLITS).map(([k,s])=>`
-    <button type="button" class="split-opt ${k===cur?'on':''}" data-split="${k}" aria-pressed="${k===cur}">
+  const cur=activeSplitKey(),splits=allSplits();
+  const cards=Object.entries(splits).map(([k,s])=>`
+    <div class="split-opt ${k===cur?'on':''}" data-split="${k}" role="button" tabindex="0" aria-pressed="${k===cur}">
       <span class="so-top"><b>${s.name}</b><span class="so-radio"></span></span>
       <span class="so-desc">${s.desc}</span>
-      <span class="so-week">${order.map(d=>`<i class="${(s.days[d].type||'REST').toLowerCase()}" title="${d}">${d.charAt(0)}</i>`).join('')}</span>
-    </button>`).join('');
-  document.querySelectorAll('[data-split]').forEach(b=>b.addEventListener('click',()=>{
-    if(b.dataset.split===activeSplitKey())return;
-    state.activeSplit=b.dataset.split;save();
-    renderSplitPicker();renderPlan();renderHomeSession();renderHomeDash();
-    if(typeof renderCalDayTimes==='function')renderCalDayTimes();
-    if(typeof renderCalSummary==='function')renderCalSummary();
-    renderTrainingFocusOptions(false);
+      <span class="so-foot"><span class="so-week">${weekDots(s.days)}</span>${s.builtin?'':`<button type="button" class="so-remove" data-remove-split="${k}">Remove</button>`}</span>
+    </div>`).join('');
+  const added=new Set(Object.values(state.customSplits||{}).map(s=>s.template));
+  const tpl=Object.entries(SPLIT_TEMPLATES).map(([k,t])=>`
+    <div class="tpl-row">
+      <div class="tpl-main"><b>${t.name}</b><span class="so-desc">${t.desc}</span><span class="so-week">${weekDots(t.days)}</span>
+        <span class="tpl-days">${['Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<span><em>${d}</em>${t.days[d].title}</span>`).join('')}</span></div>
+      ${added.has(k)?'<span class="tpl-added">Added ✓</span>':`<button type="button" class="btn secondary" data-add-split="${k}">Add</button>`}
+    </div>`).join('');
+  document.getElementById('splitPick').innerHTML=cards+`
+    <button type="button" class="split-add ${addSplitOpen?'open':''}" id="addSplitBtn"><span>+</span> Add split</button>
+    <div class="tpl-panel ${addSplitOpen?'open':''}"><div class="eyebrow">Templates</div>${tpl}</div>`;
+
+  const pick=k=>{if(k===activeSplitKey())return;state.activeSplit=k;applySplitChange()};
+  document.querySelectorAll('[data-split]').forEach(c=>{
+    c.addEventListener('click',e=>{if(e.target.closest('[data-remove-split]'))return;pick(c.dataset.split)});
+    c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(c.dataset.split)}});
+  });
+  document.querySelectorAll('[data-remove-split]').forEach(b=>b.addEventListener('click',e=>{
+    e.stopPropagation();const k=b.dataset.removeSplit,s=state.customSplits[k];
+    if(!s||!confirm(`Remove ${s.name}? Your logged sets stay in your history.`))return;
+    delete state.customSplits[k];if(state.activeSplit===k)state.activeSplit='highlow';applySplitChange();
+  }));
+  document.getElementById('addSplitBtn').addEventListener('click',()=>{addSplitOpen=!addSplitOpen;renderSplitPicker()});
+  document.querySelectorAll('[data-add-split]').forEach(b=>b.addEventListener('click',()=>{
+    const t=SPLIT_TEMPLATES[b.dataset.addSplit];if(!t)return;
+    state.customSplits=state.customSplits||{};
+    const id='custom_'+b.dataset.addSplit;
+    state.customSplits[id]={name:t.name,short:t.short,desc:t.desc,template:b.dataset.addSplit,days:structuredClone(t.days)};
+    state.activeSplit=id;addSplitOpen=false;applySplitChange();
   }));
 }
 
