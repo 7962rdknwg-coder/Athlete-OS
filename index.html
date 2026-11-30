@@ -1002,6 +1002,35 @@ const highLowSplit={
     rx:{'Dynamic Warm-up':'10–15 min','Sprints':'75m','Air Bike Intervals':'6–10 rounds','Stretching':'5–10 min'}},
   Sun:{type:'REST',title:'Rest',tag:'Full recovery',karate:'',extra:'Optional walking and gentle stretching.',green:[]}
 };
+
+// Phase versions. Amber = sharpen (≈14% fewer sets, same loads, more speed/intent, fight-specific conditioning).
+// Red = taper (Amber week with ≈40% fewer sets, same loads, full intent, no air bike).
+function pm(title,karate,pairs,extra){return {title,karate,list:pairs.map(p=>p[0]),rx:Object.fromEntries(pairs.filter(p=>p[1])),...(extra||{})}}
+const HL_PHASES={
+  Mon:{
+    amber:pm('Lower Strength & Power','Maximum intensity, competition-focused.',[['Dynamic Warm-up','10–15 min'],['Sprints','75m · 5 × 15m, full rest'],['Broad Jump','5 reps'],['Hops & Bounds','15 contacts'],['Belt Squat','3 × 3–5'],['Romanian Deadlift','2 × 5'],['Hanging Leg Raises','2 × 8–12']]),
+    red:pm('Lower Strength & Power · Taper','Maximum intensity, short and sharp.',[['Dynamic Warm-up','10–15 min'],['Sprints','45m · 3 × 15m, full rest'],['Broad Jump','3 reps'],['Hops & Bounds','10 contacts'],['Belt Squat','2 × 3'],['Romanian Deadlift','1 × 5'],['Hanging Leg Raises','1 × 10']])},
+  Tue:{
+    amber:pm('Upper Armour A','Light technical training.',[['Zone 2 Run','10 min + 15 min'],['Bench Press','3 × 3–5'],['Weighted Pull Ups','3 × 3–5'],['Weighted Dips','2 × 5'],['Chest-supported Rows','3 × 5–6'],['Weighted Sit-ups','1 × 12'],['Russian Twists (BB/DB)','2 × 10 each side'],['Zone 2 Run',''],['Stretching','5–10 min']],{summary:'14 working sets · 25 min aerobic'}),
+    red:pm('Upper Armour A · Taper','Light technical training.',[['Zone 2 Run','10 min + 10 min'],['Bench Press','2 × 3'],['Weighted Pull Ups','2 × 3'],['Weighted Dips','1 × 5'],['Chest-supported Rows','2 × 5'],['Russian Twists (BB/DB)','1 × 10 each side'],['Zone 2 Run',''],['Stretching','5–10 min']],{summary:'8 working sets · 20 min aerobic'})},
+  Wed:{
+    amber:pm('Lower Accessories & Mobility','Tactical focus: game plans, opponent scenarios.',[['Zone 2 Bike','30 min'],['Single-leg Lunges','2 × 6 each leg'],['Weighted Calf Raises','1 × 12'],['Hamstring Curls','1 × 10'],['Weighted Shin Stretch','Light & controlled'],['Mobility Session','30 min']],{summary:'4 working sets · 30 min aerobic'}),
+    red:pm('Lower Accessories & Mobility · Taper','Light tactical: game plans, stay fresh.',[['Zone 2 Bike','20 min'],['Single-leg Lunges','1 × 6 each leg'],['Weighted Calf Raises','1 × 12'],['Weighted Shin Stretch','Light & controlled'],['Mobility Session','30 min']],{summary:'2 working sets · 20 min aerobic'})},
+  Thu:{
+    amber:pm('Full Power','Maximum intensity, reduced volume.',[['Dynamic Warm-up','10–15 min'],['Max-height Jumps','8 reps'],['Broad Jump','5 reps'],['Hops & Bounds','15 contacts'],['Rotational Med Ball Throws','10 reps'],['Med Ball Chest Throws','10 reps'],['Explosive Belt Squats','3 × 3 · lighter, faster'],['Plyometric Push-ups','3 × 5']]),
+    red:pm('Full Power · Taper','Maximum intensity, very low volume.',[['Dynamic Warm-up','10–15 min'],['Max-height Jumps','5 reps'],['Broad Jump','3 reps'],['Hops & Bounds','10 contacts'],['Rotational Med Ball Throws','6 reps'],['Med Ball Chest Throws','6 reps'],['Explosive Belt Squats','2 × 3'],['Plyometric Push-ups','2 × 3']])},
+  Fri:{
+    amber:pm('Upper Power','Light technical training.',[['Zone 2 Run','10 min + 15 min'],['Weighted Dips','3 × 4–5 · explosive'],['Weighted Pull Ups','3 × 4–5 · explosive'],['Seated Overhead Press','2 × 5 · fast'],['Chest-supported Rows','2 × 5'],['Weighted Sit-ups','1 × 12'],['Russian Twists (BB/DB)','2 × 10 each side'],['Zone 2 Run',''],['Stretching','5–10 min']],
+      {summary:'13 working sets · 25 min aerobic',extra:'Moderate weights, every rep as fast as possible, finish each set well short of failure.'}),
+    red:pm('Upper Power · Taper','Light technical training.',[['Zone 2 Run','10 min + 10 min'],['Weighted Dips','2 × 3 · explosive'],['Weighted Pull Ups','2 × 3 · explosive'],['Seated Overhead Press','1 × 5 · fast'],['Chest-supported Rows','1 × 5'],['Russian Twists (BB/DB)','1 × 10 each side'],['Zone 2 Run',''],['Stretching','5–10 min']],
+      {summary:'7 working sets · 20 min aerobic',extra:'Same weights as Amber. Fast, crisp, nowhere near failure.'})},
+  Sat:{
+    amber:pm('Fight Sharpness','Competitive kumite: full competition-length rounds.',[['Dynamic Warm-up','10–15 min'],['Sprints','60m · 4 × 15m'],['Sport-specific Speed',''],['Reactive Footwork',''],['Competitive Kumite','Full-length rounds'],['Air Bike Intervals','3–5 × bout length · 1 min easy'],['Stretching','5–10 min']],
+      {extra:'Kumite intervals: work = your bout length, 1 min easy · start 3 rounds, build to 5 · RPE 9. Reduce or omit after particularly demanding kumite.'}),
+    red:pm('Fight Sharpness · Taper','Kumite: 2–3 short, sharp rounds. Leave wanting more.',[['Dynamic Warm-up','10–15 min'],['Sprints','30m · 2 × 15m'],['Sport-specific Speed','Short'],['Reactive Footwork','Short'],['Competitive Kumite','2–3 short rounds'],['Stretching','5–10 min']],
+      {extra:'No air bike in the taper.'})}
+};
+Object.entries(HL_PHASES).forEach(([d,p])=>{['amber','red'].forEach(ph=>{const {list,...meta}=p[ph];highLowSplit[d][ph]=list;highLowSplit[d][ph+'Meta']=meta})});
 // Helper: build a split day from [exercise, volume] pairs.
 function sd(type,title,pairs,extra){return {type,title,green:pairs.map(p=>p[0]),rx:Object.fromEntries(pairs.filter(p=>p[1])),...(extra||{})}}
 const REST_DAY={type:'REST',title:'Rest',green:[],extra:'Optional walking and gentle stretching.'};
@@ -1036,7 +1065,8 @@ const BUILTIN_SPLITS={
 };
 function allSplits(){return {...BUILTIN_SPLITS,...(state?.customSplits||{})}}
 
-function splitDayFor(date){return activeSplitDays()[['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()]]||{}}
+function phaseDay(day,phase){const m=day?.[phase+'Meta']||(phase==='red'?day?.amberMeta:null);return m?{...day,...m}:day}
+function splitDayFor(date){const day=activeSplitDays()[['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()]]||{};return phaseDay(day,phaseForDate(date).toLowerCase())}
 function rxFor(day,ex){return day?.rx?.[ex]||''}
 function dayInfoHtml(day){
   const bits=[];
@@ -1349,7 +1379,7 @@ function renderHomeDash(){
   ].map(([k,v])=>`<div class="stat"><div class="stat-v">${v}</div><div class="stat-k">${k}</div></div>`).join('');
 }
 function renderHomeSession(){
-  const date=new Date(),key=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()],phase=phaseForDate(date).toLowerCase(),day=activeSplitDays()[key],list=[...new Set(day[phase]||day.amber||day.green||[])];
+  const date=new Date(),key=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()],phase=phaseForDate(date).toLowerCase(),day=splitDayFor(date),list=[...new Set(day[phase]||day.amber||day.green||[])];
   const badge=document.getElementById('todayBadge');badge.className='badge '+(day.type==='HIGH'?'high':day.type==='LOW'?'low':'rest');badge.textContent='● '+day.type+' DAY';
   document.getElementById('todaySummary').textContent=(day.title?day.title+' · ':key+' · '+day.type.charAt(0)+day.type.slice(1).toLowerCase()+' day · ')+allSplits()[activeSplitKey()].short;
   document.getElementById('homeSessionList').innerHTML=list.length?list.map((ex,i)=>`<div class="exercise-row"><span class="ex-num">${String(i+1).padStart(2,'0')}</span><div style="flex:1"><div class="name">${ex}</div><div class="meta">${focusForExercise(ex)}</div></div>${rxFor(day,ex)?`<span class="rx">${rxFor(day,ex)}</span>`:''}</div>`).join('')+dayInfoHtml(day):'<div class="exercise-row"><div class="name">Rest / recovery</div></div>'+dayInfoHtml(day);
@@ -1376,7 +1406,7 @@ function previousDateForFocus(focus,beforeDate){
   return dates.length?dates[0][0]:null;
 }
 
-function plannedSessionForDate(date){const key=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()],day=activeSplitDays()[key],phase=phaseForDate(date).toLowerCase();const a=state.comps.find(c=>c.type==='A'&&sameDate(parseDateLocal(c.date),date)),b=state.comps.find(c=>c.type==='B'&&sameDate(parseDateLocal(c.date),date));if(a)return {type:'A COMP',phase:'RED',list:[a.name],competition:true};if(b)return {type:'B COMP',phase:'RED',list:[b.name],competition:true};const mini=bMiniTaperForDate(date);if(mini?.days===2)return {type:'PRIMER',phase:'RED · MINI TAPER',list:['Speed / intensity primer','Reduced volume'],competition:false};if(mini?.days===1)return {type:'PRE-COMP',phase:'RED · MINI TAPER',list:['Mobility','Activation','Technical feel'],competition:false};const sessionPhase=phase==='red'?'amber':phase;return {type:day?.type||'REST',phase:phase.toUpperCase(),list:(day&&(day[sessionPhase]||day.green))||[],competition:false}}
+function plannedSessionForDate(date){const key=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()],day=activeSplitDays()[key],phase=phaseForDate(date).toLowerCase();const a=state.comps.find(c=>c.type==='A'&&sameDate(parseDateLocal(c.date),date)),b=state.comps.find(c=>c.type==='B'&&sameDate(parseDateLocal(c.date),date));if(a)return {type:'A COMP',phase:'RED',list:[a.name],competition:true};if(b)return {type:'B COMP',phase:'RED',list:[b.name],competition:true};const mini=bMiniTaperForDate(date);if(mini?.days===2)return {type:'PRIMER',phase:'RED · MINI TAPER',list:['Speed / intensity primer','Reduced volume'],competition:false};if(mini?.days===1)return {type:'PRE-COMP',phase:'RED · MINI TAPER',list:['Mobility','Activation','Technical feel'],competition:false};const sessionPhase=phase==='red'?'amber':phase;return {type:day?.type||'REST',phase:phase.toUpperCase(),list:(day&&(day[phase]||day[sessionPhase]||day.green))||[],competition:false}}
 function renderCalendarSelectedDate(dateISO){const box=document.getElementById('calendarSession'),date=parseDateLocal(dateISO),plan=plannedSessionForDate(date),dateUK=date.toLocaleDateString('en-GB'),logged=logsForDate(dateUK);box.classList.add('open');box.innerHTML=`<b style="font-size:18px">${date.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</b><div class="sub" style="margin-top:3px">${plan.phase} · ${plan.type}</div><div style="margin-top:12px"><div class="estimate-label">Planned session</div>${plan.list.length?plan.list.map(ex=>`<div class="previous-exercise"><b>${ex}</b>${exerciseDefs[ex]?`<div class="sub" style="font-size:12px">${focusForExercise(ex)}</div>`:''}</div>`).join(''):'<div class="sub" style="margin-top:6px">Rest / recovery</div>'}</div>${logged.length?`<div style="margin-top:14px"><div class="estimate-label">Logged session</div><div class="previous-session">${renderDateSessionBreakdown(dateUK)}</div></div>`:''}`}
 
 function renderPlan(){
@@ -1389,8 +1419,8 @@ function renderPlan(){
   {
     const mid=addDays(weekStart,3), p=phaseForDate(mid);
     document.getElementById('planWeekPhase').textContent=
-      p==='RED'?'RED · Taper · ~30% less volume · maintain intensity/quality':
-      p==='AMBER'?'AMBER · Power / speed emphasis':
+      p==='RED'?'RED · Taper · ~40% fewer sets · same weights, full intent':
+      p==='AMBER'?'AMBER · Sharpen · strength → power · fight-specific':
       'GREEN · Build · strength / aerobic base';
   }
 
