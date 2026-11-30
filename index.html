@@ -926,6 +926,7 @@ let exerciseDefs={
   'Med Ball Throw':{metrics:['distance (m)','kg'],group:'Power'},
   'Dynamic Warm-up':{metrics:['time (min)'],group:'Mobility'},
   'Sprints':{metrics:['time (s)','distance (m)'],group:'Lower Power'},
+  'Sprint Machine':{metrics:['top speed (km/h)','time spent (s)'],group:'Lower Power'},
   'Hops & Bounds':{metrics:['contacts','sets'],group:'Lower Power'},
   'Max-height Jumps':{metrics:['height (cm)','reps'],group:'Lower Power'},
   'Belt Squat':{metrics:['kg','reps'],group:'Lower Strength'},
@@ -1733,6 +1734,7 @@ function buildLineGraph(points,yLabel){
 }
 const PL_FILTER_KEY='athleteOS_progressFilter';
 let plFilter=(()=>{try{return localStorage.getItem(PL_FILTER_KEY)||''}catch(e){return ''}})();
+let plFilterAuto=!plFilter;
 function headlineForSession(ex,logs){
   const st=sessionStats(ex,logs);
   if(st.kind==='strength')return st.maxWeight>0?st.maxWeight:null;
@@ -1752,7 +1754,7 @@ function renderProgress(){
   const logged=new Set(state.logs.map(l=>l.exercise));
   // Exercises in your history that aren't in the library (renamed or removed) still get a row.
   state.logs.forEach(l=>{if(l.exercise&&!exerciseDefs[l.exercise])exerciseDefs[l.exercise]={metrics:[l.metric||'value',l.secondaryMetric].filter(Boolean),group:'Other / Old Names'}});
-  if(!plFilter)plFilter=logged.size?'logged':'split';
+  if(!plFilter||plFilterAuto){plFilter=logged.size?'logged':'split';plFilterAuto=true}
   const splitDays=activeSplitDays(),inSplit=new Set(Object.values(splitDays).flatMap(d=>[...(d.green||[]),...(d.amber||[])]));
   const q=(document.getElementById('plSearch')?.value||'').trim().toLowerCase();
   document.querySelectorAll('[data-plf]').forEach(b=>b.classList.toggle('on',b.dataset.plf===plFilter));
@@ -1805,7 +1807,7 @@ function renderProgress(){
   document.querySelectorAll('.pl-row').forEach(b=>b.addEventListener('click',()=>openExerciseDetail(b.dataset.ex)));
   document.querySelector('[data-go-rules]')?.addEventListener('click',e=>{e.preventDefault();go('rules')});
 }
-document.querySelectorAll('[data-plf]').forEach(b=>b.addEventListener('click',()=>{plFilter=b.dataset.plf;try{localStorage.setItem(PL_FILTER_KEY,plFilter)}catch(e){}renderProgress()}));
+document.querySelectorAll('[data-plf]').forEach(b=>b.addEventListener('click',()=>{plFilter=b.dataset.plf;plFilterAuto=false;try{localStorage.setItem(PL_FILTER_KEY,plFilter)}catch(e){}renderProgress()}));
 document.getElementById('plSearch').addEventListener('input',renderProgress);
 
 function numOrNull(v){
@@ -2241,7 +2243,7 @@ function pbToast(title,sub){
   clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600);
   fx.burst(innerWidth/2,innerHeight*.32);
 }
-const PB_METRICS=['kg','time (s)','distance (m)','distance (km)','height (cm)','reps','contacts'];
+const PB_METRICS=['top speed (km/h)','kg','time (s)','distance (m)','distance (km)','height (cm)','reps','contacts'];
 function isNewPB(ex,val){
   const m=getMetrics(ex).primary;if(!PB_METRICS.includes(m)||!Number.isFinite(val))return false;
   const prev=bestForExercise(ex);if(prev==null)return false;
@@ -2263,7 +2265,7 @@ function unitShort(m){const x=String(m||'').match(/\((.*)\)/);return x?x[1]:m}
 /* ===== Workout mode ===== */
 const SM={open:false,list:[],i:0,day:null,start:0,logged:[],pbs:[],clock:null,restLen:180};
 function todayUK(){return new Date().toLocaleDateString('en-GB')}
-function stepFor(m){return /kg/.test(m)?2.5:/time \(s\)/.test(m)?.01:/km/.test(m)?.1:/distance \(m\)/.test(m)?.1:1}
+function stepFor(m){return /time spent/.test(m)?1:/kg/.test(m)?2.5:/time \(s\)/.test(m)?.01:/km/.test(m)?.1:/distance \(m\)/.test(m)?.1:1}
 function lastSetFor(ex){
   const t=todayUK(),prev=state.logs.filter(l=>l.exercise===ex&&(l.sessionDate||l.date)!==t);
   if(!prev.length)return null;
