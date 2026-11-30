@@ -432,6 +432,36 @@ input[type=time]{color-scheme:dark}
 .karate-note.alt{background:rgba(255,255,255,.03);border-color:var(--line);color:var(--muted)}
 .day-sum{margin-top:8px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 
+/* Progress list */
+.pl-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.pl-tools{display:flex;gap:10px;align-items:center;margin:16px 0 4px;flex-wrap:wrap}
+.pl-tools input{flex:1 1 200px;margin:0}
+.pl-filters{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(5,10,18,.7);border:1px solid var(--line)}
+.pl-filters button{background:transparent;border:none;color:var(--muted);font-weight:800;font-size:12px;padding:9px 12px;border-radius:10px}
+.pl-filters button.on{background:var(--volt);color:var(--ink)}
+.pl-group{margin-top:18px}
+.pl-ghead{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--volt);padding:0 4px 8px;border-bottom:1px solid var(--line)}
+.pl-count{color:var(--muted);letter-spacing:.05em}
+.pl-row{width:100%;display:flex;align-items:center;gap:12px;padding:13px 6px;background:transparent;border:none;border-bottom:1px solid var(--line);color:#fff;text-align:left;border-radius:0}
+.pl-row:hover{background:rgba(255,255,255,.025)}
+.pl-row:active{transform:none;background:rgba(198,255,26,.05)}
+.pl-row.empty{opacity:.45}
+.pl-main{flex:1;min-width:0}
+.pl-name{font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-meta{font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-pb{font-size:9.5px;font-weight:900;letter-spacing:.12em;padding:3px 6px;border-radius:6px;background:var(--volt);color:var(--ink);box-shadow:0 0 10px rgba(198,255,26,.5)}
+.spark{width:72px;height:26px;flex:0 0 auto;overflow:visible}
+.spark path{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spark.good path{stroke:var(--volt)}.spark.good circle{fill:var(--volt)}
+.spark.bad path{stroke:#ff7a88}.spark.bad circle{fill:#ff7a88}
+.pl-right{text-align:right;min-width:70px}
+.pl-val{font-family:var(--cond);font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.pl-val small{font-family:var(--display);font-size:11px;color:var(--muted);font-weight:700;margin-left:3px}
+.pl-delta{display:inline-block;margin-top:4px;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
+.pl-delta.up{color:var(--volt)}.pl-delta.down{color:#ff7a88}.pl-delta.flat{color:var(--muted)}
+.pl-empty{padding:28px 10px;text-align:center;color:var(--muted)}
+@media(max-width:620px){.pl-stats{grid-template-columns:repeat(2,1fr)}.spark{width:56px}.pl-filters{width:100%}.pl-filters button{flex:1}}
+
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -608,9 +638,16 @@ input[type=time]{color-scheme:dark}
   </section>
 
   <section id="progress" class="screen">
-    <div class="card">
-      <h2>Progress Summary</h2>
-      <div id="exerciseCards" class="exercise-cards"></div>
+    <div class="card" id="progressSummary">
+      <div class="today-head"><div><div class="eyebrow">Progress</div><h2 style="margin:4px 0 0">Summary</h2></div></div>
+      <div class="pl-stats" id="plStats"></div>
+      <div class="pl-tools">
+        <input id="plSearch" type="search" placeholder="Search exercises" autocomplete="off">
+        <div class="pl-filters" id="plFilters">
+          <button type="button" data-plf="logged">Logged</button><button type="button" data-plf="split">This split</button><button type="button" data-plf="all">All</button>
+        </div>
+      </div>
+      <div id="exerciseCards" class="progress-list"></div>
     </div>
     <div id="exerciseDetailWrap" class="card" style="margin-top:16px;display:none">
       <button class="btn ghost" id="backProgress">← Back to summary</button>
@@ -1440,25 +1477,78 @@ function buildLineGraph(points,yLabel){
     <text class="axis-label" transform="translate(14 ${(pT+H-pB)/2}) rotate(-90)" text-anchor="middle">${yLabel}</text>
   </svg></div>`;
 }
+const PL_FILTER_KEY='athleteOS_progressFilter';
+let plFilter=(()=>{try{return localStorage.getItem(PL_FILTER_KEY)||''}catch(e){return ''}})();
+function headlineForSession(ex,logs){
+  const st=sessionStats(ex,logs);
+  if(st.kind==='strength')return st.maxWeight>0?st.maxWeight:null;
+  return Number.isFinite(st.best)?st.best:null;
+}
+function fmtNum(v){return v==null?'—':(Math.round(v*100)/100).toString()}
+function sparkline(vals,lowerBetter){
+  if(vals.length<2)return '<svg class="spark" viewBox="0 0 72 26"></svg>';
+  const min=Math.min(...vals),max=Math.max(...vals),r=(max-min)||1;
+  const pts=vals.map((v,i)=>[2+i*(68/(vals.length-1)),22-((v-min)/r)*18]);
+  const d=pts.map((p,i)=>`${i?'L':'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+  const last=pts[pts.length-1],up=vals[vals.length-1]>=vals[0],good=lowerBetter?!up:up;
+  return `<svg class="spark ${good?'good':'bad'}" viewBox="0 0 72 26"><path d="${d}"/><circle cx="${last[0]}" cy="${last[1]}" r="2.6"/></svg>`;
+}
 function renderProgress(){
   refreshExerciseDefs();
-  const allExercises=Object.keys(exerciseDefs).sort((a,b)=>{
-    const fa=focusForExercise(a), fb=focusForExercise(b);
-    return fa.localeCompare(fb) || a.localeCompare(b);
+  const logged=new Set(state.logs.map(l=>l.exercise));
+  if(!plFilter)plFilter=logged.size?'logged':'split';
+  const splitDays=activeSplitDays(),inSplit=new Set(Object.values(splitDays).flatMap(d=>[...(d.green||[]),...(d.amber||[])]));
+  const q=(document.getElementById('plSearch')?.value||'').trim().toLowerCase();
+  document.querySelectorAll('[data-plf]').forEach(b=>b.classList.toggle('on',b.dataset.plf===plFilter));
+
+  const rows=Object.keys(exerciseDefs).filter(ex=>{
+    if(q&&!ex.toLowerCase().includes(q)&&!focusForExercise(ex).toLowerCase().includes(q))return false;
+    if(plFilter==='logged')return logged.has(ex);
+    if(plFilter==='split')return inSplit.has(ex);
+    return true;
+  }).map(ex=>{
+    const sess=groupExerciseSessions(ex),metric=isStrengthExercise(ex)?'kg':getMetrics(ex).primary,lower=!isStrengthExercise(ex)&&/time/i.test(metric);
+    const vals=sess.slice().reverse().map(([d,l])=>headlineForSession(ex,l)).filter(v=>v!=null);
+    const last=vals.at(-1)??null,prev=vals.length>1?vals.at(-2):null,best=bestForExercise(ex);
+    const lastDate=sess[0]?.[0]||null,lastD=lastDate?parseDisplayDateToDate(lastDate):null;
+    const isPB=last!=null&&best!=null&&last===best&&vals.length>1&&vals.slice(0,-1).every(v=>lower?v>last:v<last);
+    return {ex,focus:focusForExercise(ex),sess,vals:vals.slice(-8),last,prev,best,metric,lower,lastD,isPB,sets:state.logs.filter(l=>l.exercise===ex).length};
   });
 
-  document.getElementById('exerciseCards').innerHTML=allExercises.map(ex=>{
-    const best=bestForExercise(ex),unit=exerciseDefs[ex].metrics[0],focus=focusForExercise(ex);
-    return `<button class="excard" data-ex="${ex}">
-      <div class="muted">${focus}</div>
-      <div style="font-weight:800;margin-top:4px">${ex}</div>
-      <div class="value">${best==null?'—':best}</div>
-      <div class="muted">${best==null?'No data yet':unit}</div>
-    </button>`;
-  }).join('');
+  // summary stats
+  const now=new Date(),monthAgo=addDays(now,-30);
+  const recentPBs=rows.filter(r=>r.isPB&&r.lastD&&r.lastD>=monthAgo).length;
+  const allLogged=Object.keys(exerciseDefs).filter(ex=>logged.has(ex)).length;
+  const sessDates=new Set(state.logs.map(l=>l.sessionDate||l.date));
+  document.getElementById('plStats').innerHTML=[['PBs · 30 days',recentPBs],['Exercises logged',allLogged],['Sessions',sessDates.size],['Total sets',state.logs.length]]
+    .map(([k,v])=>`<div class="stat"><div class="stat-v">${v}</div><div class="stat-k">${k}</div></div>`).join('');
 
-  document.querySelectorAll('.excard').forEach(b=>b.addEventListener('click',()=>openExerciseDetail(b.dataset.ex)));
+  const groups={};rows.forEach(r=>(groups[r.focus]||(groups[r.focus]=[])).push(r));
+  const order=[...ALL_TRAINING_FOCUSES,'Training'];
+  const groupKeys=Object.keys(groups).sort((a,b)=>{const ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
+  const fmtD=d=>d?d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
+
+  const html=groupKeys.map(g=>{
+    const list=groups[g].sort((a,b)=>(b.lastD?.getTime()||0)-(a.lastD?.getTime()||0)||a.ex.localeCompare(b.ex));
+    return `<div class="pl-group"><div class="pl-ghead"><span>${g}</span><span class="pl-count">${list.length}</span></div>${list.map(r=>{
+      if(!r.sess.length)return `<button type="button" class="pl-row empty" data-ex="${r.ex}"><div class="pl-main"><div class="pl-name">${r.ex}</div><div class="pl-meta">No sessions yet · tap to view</div></div><div class="pl-val">—</div></button>`;
+      let delta='';
+      if(r.prev!=null&&r.last!=null){
+        const d=r.last-r.prev,good=r.lower?d<0:d>0;
+        delta=d===0?'<span class="pl-delta flat">= same</span>':`<span class="pl-delta ${good?'up':'down'}">${d>0?'▲':'▼'} ${fmtNum(Math.abs(d))}</span>`;
+      }
+      return `<button type="button" class="pl-row" data-ex="${r.ex}">
+        <div class="pl-main"><div class="pl-name">${r.ex}${r.isPB?'<span class="pl-pb">PB</span>':''}</div>
+          <div class="pl-meta">${fmtD(r.lastD)} · ${r.sess.length} session${r.sess.length>1?"s":""}${r.isPB?"":" · best "+fmtNum(r.best)}</div></div>
+        ${sparkline(r.vals,r.lower)}
+        <div class="pl-right"><div class="pl-val">${fmtNum(r.last)}<small>${r.metric.replace(/\s*\(.*\)/,'') === r.metric ? r.metric : r.metric.match(/\((.*)\)/)[1]}</small></div>${delta}</div>
+      </button>`}).join('')}</div>`;
+  }).join('');
+  document.getElementById('exerciseCards').innerHTML=html||`<div class="pl-empty">${plFilter==='logged'&&!q?'Nothing logged yet. Record a set on the Log screen and it will appear here.':'No exercises match.'}</div>`;
+  document.querySelectorAll('.pl-row').forEach(b=>b.addEventListener('click',()=>openExerciseDetail(b.dataset.ex)));
 }
+document.querySelectorAll('[data-plf]').forEach(b=>b.addEventListener('click',()=>{plFilter=b.dataset.plf;try{localStorage.setItem(PL_FILTER_KEY,plFilter)}catch(e){}renderProgress()}));
+document.getElementById('plSearch').addEventListener('input',renderProgress);
 
 function numOrNull(v){
   const n=Number(v);
@@ -1510,7 +1600,8 @@ function groupExerciseSessions(ex){
     const key=l.sessionDate||l.date||'Unknown date';
     (groups[key]||(groups[key]=[])).push({...l,_index:i});
   });
-  return Object.entries(groups).sort((a,b)=>b[0].localeCompare(a[0]));
+  const t=k=>{const d=parseDisplayDateToDate(k);return d?d.getTime():0};
+  return Object.entries(groups).sort((a,b)=>t(b[0])-t(a[0]));
 }
 
 
@@ -1539,7 +1630,7 @@ function sessionMetricValue(ex,logs,key){
 function openExerciseDetail(ex,selectedMetricKey){
   const best=bestForExercise(ex),metric=getMetrics(ex).primary;
   document.getElementById('exerciseDetailWrap').style.display='block';
-  document.getElementById('exerciseCards').style.display='none';
+  document.getElementById('progressSummary').style.display='none';
 
   const sessions=groupExerciseSessions(ex);
   const options=graphMetricOptions(ex);
@@ -1698,7 +1789,7 @@ document.getElementById('addComp').addEventListener('click',()=>{
 document.getElementById('prevWeek').addEventListener('click',()=>{planWeekOffset--;renderPlan()});
 document.getElementById('nextWeek').addEventListener('click',()=>{planWeekOffset++;renderPlan()});
 document.getElementById('thisWeek').addEventListener('click',()=>{planWeekOffset=0;renderPlan()});
-document.getElementById('backProgress').addEventListener('click',()=>{document.getElementById('exerciseDetailWrap').style.display='none';document.getElementById('exerciseCards').style.display='grid'});
+document.getElementById('backProgress').addEventListener('click',()=>{document.getElementById('exerciseDetailWrap').style.display='none';document.getElementById('progressSummary').style.display='';renderProgress()});
 document.getElementById('phaseBox').addEventListener('click',()=>togglePhaseCalendar());
 document.getElementById('phaseBox').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();togglePhaseCalendar()}});
 document.getElementById('closeCalendar').addEventListener('click',e=>{e.stopPropagation();togglePhaseCalendar(false)});
