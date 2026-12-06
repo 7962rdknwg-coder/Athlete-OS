@@ -976,33 +976,42 @@ let exerciseDefs={
   'Sport-specific Speed':{metrics:['time (min)','RPE'],group:'Skill'},
   'Reactive Footwork':{metrics:['time (min)','RPE'],group:'Skill'},
   'Competitive Kumite':{metrics:['rounds','RPE'],group:'Skill'},
-  'Air Bike Intervals':{metrics:['rounds','RPE'],group:'Anaerobic Training'}
+  'Air Bike Intervals':{metrics:['rounds','RPE'],group:'Anaerobic Training'},
+  'Weighted Vertical Jump':{metrics:['kg','reps'],group:'Lower Power'},
+  'Smith Bench Throw':{metrics:['kg','reps'],group:'Push Power'},
+  'Power Circuit AMRAP':{metrics:['rounds','time (min)'],group:'Anaerobic Training'},
+  'Pogos':{metrics:['contacts','sets'],group:'Lower Power'},
+  'Tib Raises':{metrics:['kg','reps'],group:'Lower Accessories'},
+  'Belt Squat Hold':{metrics:['kg','time (s)'],group:'Mobility'},
+  'TRX Explosive Rows':{metrics:['reps','sets'],group:'Pull Power'}
 };
 
 
 // ===== Training splits =====
 const highLowSplit={
-  // Athlete OS — Green Phase: "Armour the upper. Athlete the lower." 3 HIGH · 3 LOW · 1 REST.
-  // Jack's edits: Russian twists after sit-ups (Tue/Fri), rows matched to bench (3 sets), single-leg lunges on Wednesday.
-  Mon:{type:'HIGH',title:'Lower Strength & Power',karate:'Maximum intensity.',
-    green:['Dynamic Warm-up','Sprints 15m','Broad Jump','Hops','Belt Squat','Romanian Deadlift','Hanging Leg Raises'],
-    rx:{'Dynamic Warm-up':'10–15 min','Sprints 15m':'5 × 15m','Broad Jump':'5 reps','Hops':'15 contacts','Belt Squat':'3 × 3–5','Romanian Deadlift':'3 × 5–8','Hanging Leg Raises':'3 × 8–12'}},
-  Tue:{type:'LOW',title:'Upper Armour A',tag:'Strength',karate:'Light technical training.',summary:'16 working sets · 30 min aerobic',
-    green:['Zone 2 Run','Bench Press','Weighted Pull Ups','Weighted Dips','Chest-supported Rows','Weighted Sit-ups','Russian Twists (BB/DB)','Zone 2 Run','Stretching'],
-    rx:{'Zone 2 Run':'10 min + 20 min','Bench Press':'3 × 3–5','Weighted Pull Ups':'3 × 3–5','Weighted Dips':'3 × 5','Chest-supported Rows':'3 × 6–8','Weighted Sit-ups':'2 × 10','Russian Twists (BB/DB)':'2 × 10 each side','Stretching':'5–10 min'}},
-  Wed:{type:'LOW',title:'Lower Accessories & Mobility',tag:'Active recovery',karate:'Light technical & tactical training.',summary:'6 working sets · 45 min aerobic',
-    green:['Zone 2 Bike','Mobility Session','Single-leg Lunges','Weighted Calf Raises','Hamstring Curls','Weighted Shin Stretch'],
-    rx:{'Zone 2 Bike':'45 min','Single-leg Lunges':'2 × 8 each leg','Weighted Calf Raises':'2 × 12','Hamstring Curls':'2 × 10','Weighted Shin Stretch':'Light & controlled','Mobility Session':'45 min'}},
-  Thu:{type:'HIGH',title:'Full Power',tag:'Explosiveness',karate:'Maximum intensity, reduced volume.',
-    green:['Dynamic Warm-up','Max-height Jumps','Broad Jump','Hops','Rotational Med Ball Throws','Med Ball Chest Throws','Belt Squat','Plyometric Push-ups'],
-    rx:{'Dynamic Warm-up':'10–15 min','Max-height Jumps':'10 reps','Broad Jump':'5 reps','Hops':'15 contacts','Rotational Med Ball Throws':'10 reps','Med Ball Chest Throws':'10 reps','Belt Squat':'3 × 5 · explosive','Plyometric Push-ups':'3 × 5'}},
-  Fri:{type:'LOW',title:'Upper Armour B',tag:'Hypertrophy',karate:'Light technical training.',summary:'14 working sets · 30 min aerobic',
-    green:['Zone 2 Run','Weighted Dips','Weighted Pull Ups','Seated Overhead Press','Bicep Curls','Weighted Sit-ups','Russian Twists (BB/DB)','Zone 2 Run','Stretching'],
-    rx:{'Zone 2 Run':'10 min + 20 min','Weighted Dips':'3 × 8–10','Weighted Pull Ups':'3 × 8–10','Seated Overhead Press':'2 × 8–10','Bicep Curls':'2 × 10–12','Weighted Sit-ups':'2 × 15','Russian Twists (BB/DB)':'2 × 10 each side','Stretching':'5–10 min'}},
-  Sat:{type:'HIGH',title:'Athletic Performance & Anaerobic',karate:'Competitive kumite.',
-    extra:'Air bike: 20 s hard / 40 s easy · start 6 rounds, build to 10 · RPE 9/10. Reduce or skip after particularly demanding kumite.',
-    green:['Dynamic Warm-up','Sprints 15m','Sport-specific Speed','Reactive Footwork','Competitive Kumite','Air Bike Intervals','Stretching'],
-    rx:{'Dynamic Warm-up':'10–15 min','Sprints 15m':'5 × 15m','Air Bike Intervals':'6–10 rounds','Stretching':'5–10 min'}},
+  // Athlete OS — Green Phase: Strength & endurance. HIGH / LOW / LOW / HIGH / LOW / HIGH / REST. (Jack's Dec 2026 rework.)
+  Mon:{type:'HIGH',title:'Lower Power & Strength',karate:'Maximum intensity.',summary:'Power first, while fresh · then heavy',
+    green:['Dynamic Warm-up','Broad Jump','Pogos','Sprint Machine','Belt Squat','Romanian Deadlift'],
+    rx:{'Dynamic Warm-up':'10–15 min','Broad Jump':'5 reps','Pogos':'3 × 10','Sprint Machine':'3 × 5 s','Belt Squat':'4 × 4','Romanian Deadlift':'3 × 8'}},
+  Tue:{type:'LOW',title:'Upper Strength',tag:'Strength',karate:'Light technical training.',summary:'16 working sets · 20 min aerobic',
+    green:['Bench Press','Chest-supported Rows','Weighted Dips','Weighted Pull Ups','Weighted Sit-ups','Russian Twists (BB/DB)','Zone 2 Run'],
+    rx:{'Bench Press':'4 × 4','Chest-supported Rows':'4 × 4','Weighted Dips':'4 × 4','Weighted Pull Ups':'4 × 4','Weighted Sit-ups':'2 × 10','Russian Twists (BB/DB)':'2 × 10','Zone 2 Run':'20 min'}},
+  Wed:{type:'LOW',title:'Lower Mobility & Injury Prevention',tag:'Active recovery',karate:'Light technical & tactical training.',summary:'Afternoon: mobility & prehab · Evening: 40 min Zone 2',
+    extra:'Afternoon: mobility, belt squat hold and injury prevention. Evening (after classes): 40 min Zone 2. Belt squat hold: heels down, knees forward, sit into depth – moderate load, it’s for mobility.',
+    green:['Mobility Session','Belt Squat Hold','Weighted Shin Stretch','Hamstring Curls','Tib Raises','Single-leg Lunges','Zone 2 Bike'],
+    rx:{'Mobility Session':'5–10 min','Belt Squat Hold':'3 × 20–30 s · heels down, knees forward','Weighted Shin Stretch':'Light & controlled','Hamstring Curls':'2 × 20','Tib Raises':'2 × 20','Single-leg Lunges':'3 × 6 each side · ATG','Zone 2 Bike':'40 min · evening'}},
+  Thu:{type:'HIGH',title:'Push & Legs Power',tag:'Contrast',karate:'Maximum intensity, reduced volume.',summary:'Contrast pairs: heavy set → explosive set',
+    extra:'Contrast training: do the heavy set, then go straight into the explosive one (A1 → A2, B1 → B2). Rest 2–3 min between pairs. Every explosive rep maximum intent.',
+    green:['Dynamic Warm-up','Bench Press','Smith Bench Throw','Belt Squat','Weighted Vertical Jump'],
+    rx:{'Dynamic Warm-up':'10–15 min','Bench Press':'A1 · 3 × 3 · heavy','Smith Bench Throw':'A2 · 3 × 3','Belt Squat':'B1 · 3 × 3 · heavy','Weighted Vertical Jump':'B2 · 3 × 3'}},
+  Fri:{type:'LOW',title:'Pull Strength & Aerobic',tag:'Contrast',karate:'Light technical training.',summary:'Pull contrast · 40 min aerobic',
+    extra:'Pull-ups then straight into explosive TRX rows. Finish with Zone 2.',
+    green:['Weighted Pull Ups','TRX Explosive Rows','Zone 2 Run'],
+    rx:{'Weighted Pull Ups':'3 × 3 · heavy','TRX Explosive Rows':'3 × 3 · explosive','Zone 2 Run':'40 min'}},
+  Sat:{type:'HIGH',title:'Power Circuit',tag:'Combat studio',karate:'Competitive kumite.',summary:'15 min AMRAP',
+    extra:'At the combat studio. 15-minute AMRAP – as many rounds as you can of: 5 med ball throws · 5 squat jumps · 5 burpees · skipping 6 s sprint / 24 s steady. Log your rounds. Soft landings; cut the squat jumps first if shins or ankles grumble.',
+    green:['Dynamic Warm-up','Power Circuit AMRAP','Stretching'],
+    rx:{'Dynamic Warm-up':'10–15 min','Power Circuit AMRAP':'15 min · 5 MB throws · 5 squat jumps · 5 burpees · skip 6 s sprint / 24 s steady','Stretching':'5–10 min'}},
   Sun:{type:'REST',title:'Rest',tag:'Full recovery',karate:'',extra:'Optional walking and gentle stretching.',green:[]}
 };
 
@@ -1011,27 +1020,29 @@ const highLowSplit={
 function pm(title,karate,pairs,extra){return {title,karate,list:pairs.map(p=>p[0]),rx:Object.fromEntries(pairs.filter(p=>p[1])),...(extra||{})}}
 const HL_PHASES={
   Mon:{
-    amber:pm('Lower Strength & Power','Maximum intensity, competition-focused.',[['Dynamic Warm-up','10–15 min'],['Sprints 15m','5 × 15m · full rest'],['Broad Jump','5 reps'],['Hops','15 contacts'],['Belt Squat','3 × 3–5'],['Romanian Deadlift','2 × 5'],['Hanging Leg Raises','2 × 8–12']]),
-    red:pm('Lower Strength & Power · Taper','Maximum intensity, short and sharp.',[['Dynamic Warm-up','10–15 min'],['Sprints 15m','3 × 15m · full rest'],['Broad Jump','3 reps'],['Hops','10 contacts'],['Belt Squat','2 × 3'],['Romanian Deadlift','1 × 5'],['Hanging Leg Raises','1 × 10']])},
+    amber:pm('Lower Power & Strength','Maximum intensity, competition-focused.',[['Dynamic Warm-up','10–15 min'],['Broad Jump','5 reps · max distance'],['Pogos','3 × 10 · fast contacts'],['Sprint Machine','4 × 5 s'],['Belt Squat','3 × 3 · same load'],['Romanian Deadlift','2 × 6']],{summary:'Power first · strength kept, volume down'}),
+    red:pm('Lower Power & Strength · Taper','Maximum intensity, short and sharp.',[['Dynamic Warm-up','10–15 min'],['Broad Jump','3 reps'],['Pogos','2 × 10'],['Sprint Machine','2 × 5 s'],['Belt Squat','2 × 3 · same load']],{summary:'Short, sharp, fresh'})},
   Tue:{
-    amber:pm('Upper Armour A','Light technical training.',[['Zone 2 Run','10 min + 15 min'],['Bench Press','3 × 3–5'],['Weighted Pull Ups','3 × 3–5'],['Weighted Dips','2 × 5'],['Chest-supported Rows','3 × 5–6'],['Weighted Sit-ups','1 × 12'],['Russian Twists (BB/DB)','2 × 10 each side'],['Zone 2 Run',''],['Stretching','5–10 min']],{summary:'14 working sets · 25 min aerobic'}),
-    red:pm('Upper Armour A · Taper','Light technical training.',[['Zone 2 Run','10 min + 10 min'],['Bench Press','2 × 3'],['Weighted Pull Ups','2 × 3'],['Weighted Dips','1 × 5'],['Chest-supported Rows','2 × 5'],['Russian Twists (BB/DB)','1 × 10 each side'],['Zone 2 Run',''],['Stretching','5–10 min']],{summary:'8 working sets · 20 min aerobic'})},
+    amber:pm('Upper Strength','Light technical training.',[['Bench Press','3 × 3'],['Chest-supported Rows','3 × 4'],['Weighted Dips','3 × 4'],['Weighted Pull Ups','3 × 3'],['Weighted Sit-ups','2 × 10'],['Russian Twists (BB/DB)','2 × 10'],['Zone 2 Run','20 min']],{summary:'12 working sets · 20 min aerobic'}),
+    red:pm('Upper Strength · Taper','Light technical training.',[['Bench Press','2 × 3'],['Chest-supported Rows','2 × 4'],['Weighted Dips','2 × 3'],['Weighted Pull Ups','2 × 3'],['Russian Twists (BB/DB)','1 × 10'],['Zone 2 Run','15 min']],{summary:'8 working sets · 15 min aerobic'})},
   Wed:{
-    amber:pm('Lower Accessories & Mobility','Tactical focus: game plans, opponent scenarios.',[['Zone 2 Bike','30 min'],['Mobility Session','30 min'],['Single-leg Lunges','2 × 6 each leg'],['Weighted Calf Raises','1 × 12'],['Hamstring Curls','1 × 10'],['Weighted Shin Stretch','Light & controlled']],{summary:'4 working sets · 30 min aerobic'}),
-    red:pm('Lower Accessories & Mobility · Taper','Light tactical: game plans, stay fresh.',[['Zone 2 Bike','20 min'],['Mobility Session','30 min'],['Single-leg Lunges','1 × 6 each leg'],['Weighted Calf Raises','1 × 12'],['Weighted Shin Stretch','Light & controlled']],{summary:'2 working sets · 20 min aerobic'})},
+    amber:pm('Lower Mobility & Injury Prevention','Tactical focus: game plans, opponent scenarios.',[['Mobility Session','5–10 min'],['Belt Squat Hold','2 × 20–30 s'],['Weighted Shin Stretch','Light & controlled'],['Hamstring Curls','2 × 15'],['Tib Raises','2 × 20'],['Single-leg Lunges','2 × 6 each side · ATG'],['Zone 2 Bike','30 min · evening']],
+      {summary:'Afternoon: mobility & prehab · Evening: 30 min Zone 2',extra:'Afternoon: mobility and prehab. Evening (after classes): 30 min Zone 2.'}),
+    red:pm('Lower Mobility · Taper','Light tactical: game plans, stay fresh.',[['Mobility Session','10 min'],['Belt Squat Hold','2 × 20 s'],['Weighted Shin Stretch','Light & controlled'],['Tib Raises','1 × 20'],['Zone 2 Bike','20 min · evening']],
+      {summary:'Mobility · 20 min easy Zone 2',extra:'Keep it easy – mobility and a short evening spin only.'})},
   Thu:{
-    amber:pm('Full Power','Maximum intensity, reduced volume.',[['Dynamic Warm-up','10–15 min'],['Max-height Jumps','8 reps'],['Broad Jump','5 reps'],['Hops','15 contacts'],['Rotational Med Ball Throws','10 reps'],['Med Ball Chest Throws','10 reps'],['Belt Squat','3 × 3 · lighter, faster'],['Plyometric Push-ups','3 × 5']]),
-    red:pm('Full Power · Taper','Maximum intensity, very low volume.',[['Dynamic Warm-up','10–15 min'],['Max-height Jumps','5 reps'],['Broad Jump','3 reps'],['Hops','10 contacts'],['Rotational Med Ball Throws','6 reps'],['Med Ball Chest Throws','6 reps'],['Belt Squat','2 × 3'],['Plyometric Push-ups','2 × 3']])},
+    amber:pm('Push & Legs Power','Maximum intensity, reduced volume.',[['Dynamic Warm-up','10–15 min'],['Bench Press','A1 · 2 × 3 · heavy'],['Smith Bench Throw','A2 · 3 × 3'],['Belt Squat','B1 · 2 × 3 · heavy'],['Weighted Vertical Jump','B2 · 3 × 3']],
+      {summary:'Contrast pairs · less heavy volume, same intent',extra:'Same contrast pairs, one less heavy set. Every explosive rep maximum intent, full rest.'}),
+    red:pm('Push & Legs Power · Taper','Maximum intensity, very low volume.',[['Dynamic Warm-up','10–15 min'],['Bench Press','A1 · 2 × 2'],['Smith Bench Throw','A2 · 2 × 3'],['Belt Squat','B1 · 2 × 2'],['Weighted Vertical Jump','B2 · 2 × 3']],
+      {summary:'Contrast pairs · very low volume',extra:'Same loads, very few reps. Fast and fresh.'})},
   Fri:{
-    amber:pm('Upper Power','Light technical training.',[['Zone 2 Run','10 min + 15 min'],['Weighted Dips','3 × 4–5 · explosive'],['Weighted Pull Ups','3 × 4–5 · explosive'],['Seated Overhead Press','2 × 5 · fast'],['Chest-supported Rows','2 × 5'],['Weighted Sit-ups','1 × 12'],['Russian Twists (BB/DB)','2 × 10 each side'],['Zone 2 Run',''],['Stretching','5–10 min']],
-      {summary:'13 working sets · 25 min aerobic',extra:'Moderate weights, every rep as fast as possible, finish each set well short of failure.'}),
-    red:pm('Upper Power · Taper','Light technical training.',[['Zone 2 Run','10 min + 10 min'],['Weighted Dips','2 × 3 · explosive'],['Weighted Pull Ups','2 × 3 · explosive'],['Seated Overhead Press','1 × 5 · fast'],['Chest-supported Rows','1 × 5'],['Russian Twists (BB/DB)','1 × 10 each side'],['Zone 2 Run',''],['Stretching','5–10 min']],
-      {summary:'7 working sets · 20 min aerobic',extra:'Same weights as Amber. Fast, crisp, nowhere near failure.'})},
+    amber:pm('Pull Strength & Aerobic','Light technical training.',[['Weighted Pull Ups','2 × 3 · heavy'],['TRX Explosive Rows','3 × 3 · explosive'],['Zone 2 Run','30 min']],{summary:'Pull contrast · 30 min aerobic',extra:'Pull-ups straight into explosive TRX rows. Easy Zone 2 to finish.'}),
+    red:pm('Pull Strength & Aerobic · Taper','Light technical training.',[['Weighted Pull Ups','2 × 2'],['TRX Explosive Rows','2 × 3 · explosive'],['Zone 2 Run','15 min']],{summary:'Pull contrast · 15 min aerobic',extra:'Fast, crisp, nowhere near failure.'})},
   Sat:{
-    amber:pm('Fight Sharpness','Competitive kumite: full competition-length rounds.',[['Dynamic Warm-up','10–15 min'],['Sprints 15m','4 × 15m'],['Sport-specific Speed',''],['Reactive Footwork',''],['Competitive Kumite','Full-length rounds'],['Air Bike Intervals','3–5 × bout length · 1 min easy'],['Stretching','5–10 min']],
-      {extra:'Kumite intervals: work = your bout length, 1 min easy · start 3 rounds, build to 5 · RPE 9. Reduce or omit after particularly demanding kumite.'}),
-    red:pm('Fight Sharpness · Taper','Kumite: 2–3 short, sharp rounds. Leave wanting more.',[['Dynamic Warm-up','10–15 min'],['Sprints 15m','2 × 15m'],['Sport-specific Speed','Short'],['Reactive Footwork','Short'],['Competitive Kumite','2–3 short rounds'],['Stretching','5–10 min']],
-      {extra:'No air bike in the taper.'})}
+    amber:pm('Power Circuit','Competitive kumite: full competition-length rounds.',[['Dynamic Warm-up','10–15 min'],['Power Circuit AMRAP','12 min · same round, faster'],['Stretching','5–10 min']],
+      {tag:'Combat studio',summary:'12 min AMRAP',extra:'At the combat studio. 12-minute AMRAP: 5 med ball throws · 5 squat jumps · 5 burpees · skip 6 s sprint / 24 s steady. Every rep fast and sharp. Reduce or omit after particularly demanding kumite.'}),
+    red:pm('Power Circuit · Taper','Kumite: 2–3 short, sharp rounds. Leave wanting more.',[['Dynamic Warm-up','10–15 min'],['Power Circuit AMRAP','6 min · short and sharp'],['Stretching','5–10 min']],
+      {tag:'Combat studio',summary:'6 min AMRAP',extra:'At the combat studio. A short 6-minute circuit only – leave wanting more.'})}
 };
 Object.entries(HL_PHASES).forEach(([d,p])=>{['amber','red'].forEach(ph=>{const {list,...meta}=p[ph];highLowSplit[d][ph]=list;highLowSplit[d][ph+'Meta']=meta})});
 // Helper: build a split day from [exercise, volume] pairs.
@@ -1064,7 +1075,7 @@ const SPLIT_TEMPLATES={
     Sun:REST_DAY}}
 };
 const BUILTIN_SPLITS={
-  highlow:{name:'High / Low split',short:'High / Low',desc:'Green Phase: armour the upper, athlete the lower. Hard days hard, easy days easy.',days:highLowSplit,builtin:true}
+  highlow:{name:'High / Low split',short:'High / Low',desc:'Green Phase: strength & endurance. Hard days hard, easy days easy · contrast power Thu & Fri · AMRAP Saturdays.',days:highLowSplit,builtin:true}
 };
 function allSplits(){return {...BUILTIN_SPLITS,...(state?.customSplits||{})}}
 
@@ -1135,7 +1146,7 @@ if(!state.customExercises)state.customExercises={};
 if(!state.customSplits)state.customSplits={};
 if(state.activeSplit==='original')state.activeSplit='highlow';
 // Merge duplicate exercise names (Dec 2026) and keep history on the merged name.
-const EXERCISE_MERGES={'Pull Ups':'Weighted Pull Ups','Dips':'Weighted Dips','Weighted Dips / Bench':'Weighted Dips',
+const EXERCISE_MERGES={'Hops':'Pogos','Pull Ups':'Weighted Pull Ups','Dips':'Weighted Dips','Weighted Dips / Bench':'Weighted Dips',
   'Explosive Belt Squats':'Belt Squat','Hops & Bounds':'Hops','Med Ball Throw':'Med Ball Chest Throws'};
 function migrateState(s){
   let changed=false;
