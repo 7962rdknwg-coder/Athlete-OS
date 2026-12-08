@@ -646,6 +646,44 @@ body.sm-lock .rest-pill{display:none}
 .order-reset{margin-top:10px;background:transparent;border:1px dashed var(--lineStrong);color:var(--muted);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:800}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* custom split builder */
+.so-acts{display:flex;gap:6px}.so-edit{color:#c6ff1a!important;border-color:rgba(198,255,26,.35)!important}
+.se-build{width:100%;margin-bottom:8px}.se-or{font-size:12px;color:var(--muted);line-height:1.4}
+.se-overlay{position:fixed;inset:0;z-index:200;background:rgba(2,5,10,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center}
+.se-overlay.open{display:flex}
+.se-panel{width:min(640px,100%);height:min(94vh,100%);background:#0b1220;border:1px solid var(--lineStrong);border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -20px 60px rgba(0,0,0,.6)}
+@media(min-width:700px){.se-overlay{align-items:center}.se-panel{border-radius:24px;height:min(88vh,900px)}}
+.se-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}.se-head>div{flex:1;min-width:0}.se-head b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.se-x{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;font-size:15px;cursor:pointer;flex:none}
+.se-save{padding:10px 18px!important;flex:none}
+.se-body{flex:1;overflow-y:auto;padding:16px;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.se-lab{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-top:12px}
+.se-starts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.se-starts button,.se-copy button{border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;border-radius:12px;padding:11px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.se-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:16px}
+.se-wd{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#fff;border-radius:12px;padding:8px 2px;font:inherit;cursor:pointer;min-width:0}
+.se-wd em{font-style:normal;font-size:11px;font-weight:900;color:var(--muted)}.se-wd span{font-size:10px;font-weight:700;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.se-wd i{font-style:normal;font-size:10px;color:var(--muted);min-height:12px}
+.se-wd.high{border-top:3px solid #ff5d73}.se-wd.low{border-top:3px solid #4fd1ff}.se-wd.rest{border-top:3px solid rgba(255,255,255,.15);opacity:.75}
+.se-wd.on{background:rgba(198,255,26,.12);border-color:#c6ff1a;opacity:1}
+.se-count{font-size:11px;color:var(--muted);margin-top:6px;text-align:right}
+.se-day{margin-top:12px;border:1px solid var(--line);border-radius:18px;padding:14px;background:rgba(255,255,255,.02)}
+.se-dhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.se-dhead b{font-size:17px}
+.se-type{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.se-type button{border:0;background:transparent;color:var(--muted);padding:8px 12px;font:inherit;font-weight:800;font-size:12px;cursor:pointer}
+.se-type button.on.high{background:#ff5d73;color:#1a0508}.se-type button.on.low{background:#4fd1ff;color:#041620}.se-type button.on.rest{background:rgba(255,255,255,.2);color:#fff}
+.se-rest{font-size:13px;color:var(--muted);padding:14px 0}
+.se-exs{display:grid;gap:8px;margin-top:12px}
+.se-ex{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:rgba(5,10,18,.5)}
+.se-n{font-size:11px;font-weight:900;color:#c6ff1a}.se-exm{flex:1;min-width:0}.se-exm b{display:block;font-size:14px}
+.se-exm input{margin-top:5px!important;padding:8px 10px!important;font-size:13px!important;border-radius:10px!important}
+.se-btns{display:flex;gap:4px;flex:none}.se-btns button{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;cursor:pointer;font-weight:900}
+.se-btns button:disabled{opacity:.25}.se-btns .del{color:#ff8a8a}
+.se-add select{margin-top:10px}
+.se-copy{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;font-size:12px;color:var(--muted)}.se-copy button{padding:6px 10px;font-size:12px}
+.se-delete{margin-top:18px;width:100%;border:1px solid rgba(255,93,115,.4);background:rgba(255,93,115,.08);color:#ff8a9a;border-radius:14px;padding:12px;font:inherit;font-weight:800;cursor:pointer}
+.se-toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:300;background:#c6ff1a;color:#081000;font-weight:900;padding:10px 16px;border-radius:12px}
 </style>
 </head>
 <body>
@@ -1155,7 +1193,7 @@ function migrateState(s){
     if(to){l.exercise=to;changed=true}
     if(l.exercise==='Hops'&&l.metric==='reps'){l.metric='contacts';changed=true}
   });
-  Object.values(s.customSplits||{}).forEach(cs=>{const t=SPLIT_TEMPLATES[cs.template];if(t){cs.days=structuredClone(t.days);changed=true}});
+  Object.values(s.customSplits||{}).forEach(cs=>{const t=SPLIT_TEMPLATES[cs.template];if(t&&!cs.edited){cs.days=structuredClone(t.days);changed=true}});
   return changed;
 }
 if(migrateState(state))localStorage.setItem(KEY,JSON.stringify(state));
@@ -1642,6 +1680,82 @@ function applySplitChange(){
   if(typeof renderCalSummary==='function')renderCalSummary();
   renderTrainingFocusOptions(false);renderProgress();
 }
+/* ---------- CUSTOM SPLIT BUILDER ---------- */
+const SE_DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const SE_STARTS={
+  blank:{label:'Blank week',days:()=>Object.fromEntries(SE_DAYS.map(d=>[d,{type:'REST',title:'Rest',green:[],rx:{}}]))},
+  five:{label:'5-day split',days:()=>({
+    Mon:sd('HIGH','Push',[['Bench Press','4 × 5'],['Seated Overhead Press','3 × 6–8'],['Weighted Dips','3 × 6–8']]),
+    Tue:sd('HIGH','Pull',[['Weighted Pull Ups','4 × 5'],['Chest-supported Rows','3 × 8'],['Bicep Curls','3 × 10']]),
+    Wed:sd('HIGH','Legs',[['Dynamic Warm-up','10 min'],['Belt Squat','4 × 5'],['Romanian Deadlift','3 × 8'],['Weighted Calf Raises','3 × 12']]),
+    Thu:sd('LOW','Upper',[['Bench Press','3 × 8'],['Weighted Pull Ups','3 × 8'],['Chest-supported Rows','3 × 10']]),
+    Fri:sd('LOW','Lower',[['Single-leg Lunges','3 × 8 each leg'],['Hamstring Curls','3 × 12'],['Hanging Leg Raises','3 × 10']]),
+    Sat:{...REST_DAY},Sun:{...REST_DAY}})},
+  ppl:{label:'Push / Pull / Legs',days:()=>structuredClone(SPLIT_TEMPLATES.ppl.days)},
+  upperlower:{label:'Upper / Lower',days:()=>structuredClone(SPLIT_TEMPLATES.upperlower.days)},
+  fullbody:{label:'Full Body',days:()=>structuredClone(SPLIT_TEMPLATES.fullbody.days)},
+  current:{label:'Copy my current split',days:()=>{const src=activeSplitDays(),out={};SE_DAYS.forEach(d=>{const x=src[d]||REST_DAY;out[d]={type:x.type||'REST',title:x.title||'',green:[...(x.green||[])],rx:{...(x.rx||{})}}});return out}}
+};
+let SE=null;
+function seOpen(id){
+  const cs=id?state.customSplits[id]:null;
+  SE=cs?{id,name:cs.name,days:structuredClone(cs.days),open:'Mon'}:{id:null,name:'',days:SE_STARTS.blank.days(),open:'Mon',fresh:true};
+  SE_DAYS.forEach(d=>{const x=SE.days[d]=SE.days[d]||{type:'REST',title:'Rest',green:[],rx:{}};x.green=x.green||[];x.rx=x.rx||{}});
+  let ov=document.getElementById('seOverlay');if(!ov){ov=document.createElement('div');ov.id='seOverlay';ov.className='se-overlay';document.body.appendChild(ov)}
+  ov.classList.add('open');document.body.style.overflow='hidden';seRender(true)}
+function seClose(){const ov=document.getElementById('seOverlay');if(ov)ov.classList.remove('open');document.body.style.overflow='';SE=null}
+function exOptions(){const g={};Object.entries(exerciseDefs).forEach(([n,d])=>{(g[d.group||'Other']=g[d.group||'Other']||[]).push(n)});
+  return Object.keys(g).sort().map(k=>`<optgroup label="${k}">${g[k].sort().map(n=>`<option value="${n.replace(/"/g,'&quot;')}">${n}</option>`).join('')}</optgroup>`).join('')}
+function seRender(top){const ov=document.getElementById('seOverlay'),sc=ov.querySelector('.se-body'),y=sc&&!top?sc.scrollTop:0,opts=exOptions();
+  const cnt=t=>SE_DAYS.filter(d=>SE.days[d].type===t).length;
+  ov.innerHTML=`<div class="se-panel">
+    <div class="se-head"><button type="button" class="se-x" data-se="close">✕</button><div><div class="eyebrow">${SE.id?'Edit split':'Build your own split'}</div><b>${SE.name?SE.name.replace(/</g,'&lt;'):'New split'}</b></div><button type="button" class="btn se-save" data-se="save">Save</button></div>
+    <div class="se-body">
+      <label class="se-lab">Split name<input id="seName" value="${(SE.name||'').replace(/"/g,'&quot;')}" placeholder="e.g. 5-day Upper / Lower" autocomplete="off"></label>
+      ${SE.fresh?`<div class="se-lab">Start from</div><div class="se-starts">${Object.entries(SE_STARTS).map(([k,s])=>`<button type="button" data-se="start" data-v="${k}">${s.label}</button>`).join('')}</div>`:''}
+      <div class="se-week">${SE_DAYS.map(d=>{const x=SE.days[d];return `<button type="button" class="se-wd ${x.type.toLowerCase()} ${SE.open===d?'on':''}" data-se="open" data-v="${d}"><em>${d}</em><span>${x.type==='REST'?'Rest':(x.title||x.type).replace(/</g,'&lt;')}</span><i>${x.type==='REST'?'':x.green.length}</i></button>`}).join('')}</div>
+      <div class="se-count">${cnt('HIGH')} high · ${cnt('LOW')} low · ${cnt('REST')} rest</div>
+      ${SE_DAYS.filter(d=>d===SE.open).map(d=>{const x=SE.days[d];return `<div class="se-day">
+        <div class="se-dhead"><b>${({Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'})[d]}</b>
+          <div class="se-type">${['HIGH','LOW','REST'].map(t=>`<button type="button" class="${x.type===t?'on '+t.toLowerCase():''}" data-se="type" data-d="${d}" data-v="${t}">${t==='HIGH'?'High':t==='LOW'?'Low':'Rest'}</button>`).join('')}</div></div>
+        ${x.type==='REST'?`<div class="se-rest">Rest day – nothing to do. Tap High or Low to add a session.</div>`:`
+        <label class="se-lab">Session name<input class="se-title" data-d="${d}" value="${(x.title||'').replace(/"/g,'&quot;')}" placeholder="e.g. Push, Upper A, Legs" autocomplete="off"></label>
+        <div class="se-exs">${x.green.map((e,i)=>`<div class="se-ex"><span class="se-n">${String(i+1).padStart(2,'0')}</span><div class="se-exm"><b>${e}</b><input class="se-rx" data-d="${d}" data-e="${e.replace(/"/g,'&quot;')}" value="${(x.rx[e]||'').replace(/"/g,'&quot;')}" placeholder="Sets × reps, e.g. 4 × 5"></div>
+          <div class="se-btns"><button type="button" data-se="up" data-d="${d}" data-i="${i}" ${i?'':'disabled'}>↑</button><button type="button" data-se="down" data-d="${d}" data-i="${i}" ${i<x.green.length-1?'':'disabled'}>↓</button><button type="button" class="del" data-se="del" data-d="${d}" data-i="${i}">✕</button></div></div>`).join('')||'<div class="se-rest">No exercises yet.</div>'}</div>
+        <div class="se-add"><select id="seAddSel" data-d="${d}"><option value="">+ Add exercise…</option>${opts}<option value="__new">＋ New exercise…</option></select></div>
+        <div class="se-copy"><span>Copy this day to</span>${SE_DAYS.filter(o=>o!==d).map(o=>`<button type="button" data-se="copy" data-d="${d}" data-v="${o}">${o}</button>`).join('')}</div>`}
+      </div>`}).join('')}
+      ${SE.id?`<button type="button" class="se-delete" data-se="delete">Delete this split</button>`:''}
+    </div></div>`;
+  const nsc=ov.querySelector('.se-body');nsc.scrollTop=y;
+  ov.querySelector('#seName').addEventListener('input',e=>{SE.name=e.target.value;ov.querySelector('.se-head b').textContent=SE.name||'New split'});
+  ov.querySelectorAll('.se-title').forEach(i=>i.addEventListener('input',e=>{SE.days[i.dataset.d].title=e.target.value}));
+  ov.querySelectorAll('.se-rx').forEach(i=>i.addEventListener('input',e=>{const r=SE.days[i.dataset.d].rx;if(e.target.value)r[i.dataset.e]=e.target.value;else delete r[i.dataset.e]}));
+  const sel=ov.querySelector('#seAddSel');if(sel)sel.addEventListener('change',e=>{let v=e.target.value;const d=sel.dataset.d;if(!v)return;
+    if(v==='__new'){v=(prompt('New exercise name')||'').trim();if(!v){seRender();return}
+      if(!exerciseDefs[v]){const kind=(prompt('How do you track it? Type: strength (kg × reps), reps, time, distance or power','strength')||'strength').trim().toLowerCase();
+        const tk=['strength','reps','time','distance','power'].includes(kind)?kind:'strength';state.customExercises[v]={focus:'Training',tracking:tk,metrics:trackingMetrics(tk)};refreshExerciseDefs();save();if(typeof populateExercises==='function')populateExercises()}}
+    const x=SE.days[d];if(x.green.includes(v)){seToast('Already in this day');seRender();return}x.green.push(v);seRender()});
+  ov.onclick=e=>{const b=e.target.closest('[data-se]');if(!b)return;const a=b.dataset.se,d=b.dataset.d,i=Number(b.dataset.i),x=d&&SE.days[d];
+    if(a==='close'){if(confirm('Close without saving?'))seClose();return}
+    if(a==='save'){seSave();return}
+    if(a==='start'){SE.days=SE_STARTS[b.dataset.v].days();SE_DAYS.forEach(dd=>{const z=SE.days[dd]=SE.days[dd]||{type:'REST',title:'Rest',green:[],rx:{}};z.green=z.green||[];z.rx=z.rx||{}});if(!SE.name&&b.dataset.v!=='blank'&&b.dataset.v!=='current')SE.name=SE_STARTS[b.dataset.v].label;SE.fresh=false;seRender(true);return}
+    if(a==='open'){SE.open=b.dataset.v;seRender();return}
+    if(a==='type'){x.type=b.dataset.v;if(x.type==='REST'&&!x.green.length)x.title='Rest';else if(x.title==='Rest')x.title='';seRender();return}
+    if(a==='up'||a==='down'){const j=a==='up'?i-1:i+1;[x.green[i],x.green[j]]=[x.green[j],x.green[i]];seRender();return}
+    if(a==='del'){const e2=x.green.splice(i,1)[0];delete x.rx[e2];seRender();return}
+    if(a==='copy'){SE.days[b.dataset.v]=structuredClone(x);SE.open=b.dataset.v;seToast(`Copied to ${b.dataset.v}`);seRender();return}
+    if(a==='delete'){if(!confirm(`Delete ${SE.name||'this split'}? Your logged sets stay in your history.`))return;delete state.customSplits[SE.id];if(state.activeSplit===SE.id)state.activeSplit='highlow';seClose();applySplitChange();return}}}
+function seToast(t){if(typeof showToast==='function')showToast(t);else{const el=document.createElement('div');el.className='se-toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),1600)}}
+function seSave(){const name=(SE.name||'').trim();if(!name){seToast('Give your split a name');document.getElementById('seName').focus();return}
+  if(!SE_DAYS.some(d=>SE.days[d].type!=='REST'&&SE.days[d].green.length)){seToast('Add at least one session');return}
+  SE_DAYS.forEach(d=>{const x=SE.days[d];if(x.type!=='REST'&&!x.title)x.title=x.type==='HIGH'?'High day':'Low day';if(x.type==='REST'){x.title='Rest'}});
+  const n=SE_DAYS.filter(d=>SE.days[d].type!=='REST').length;
+  const id=SE.id||('cs_'+Date.now().toString(36));const old=state.customSplits[id]||{};
+  state.customSplits[id]={...old,name,short:name.length>16?name.slice(0,15)+'…':name,desc:old.desc&&old.edited?old.desc:`Your own ${n}-day split.`,days:structuredClone(SE.days),edited:true};
+  if(old.template)state.customSplits[id].desc=`Your own ${n}-day split (from ${old.name}).`;
+  state.activeSplit=id;addSplitOpen=false;seClose();applySplitChange();seToast('Split saved ✓')}
+
 let addSplitOpen=false;
 function weekDots(days){return ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<i class="${(days[d]?.type||'REST').toLowerCase()}" title="${d}${days[d]?.title?' · '+days[d].title:''}">${d.charAt(0)}</i>`).join('')}
 function renderSplitPicker(){
@@ -1650,7 +1764,7 @@ function renderSplitPicker(){
     <div class="split-opt ${k===cur?'on':''}" data-split="${k}" role="button" tabindex="0" aria-pressed="${k===cur}">
       <span class="so-top"><b>${s.name}</b><span class="so-radio"></span></span>
       <span class="so-desc">${s.desc}</span>
-      <span class="so-foot"><span class="so-week">${weekDots(s.days)}</span>${s.builtin?'':`<button type="button" class="so-remove" data-remove-split="${k}">Remove</button>`}</span>
+      <span class="so-foot"><span class="so-week">${weekDots(s.days)}</span><span class="so-acts">${s.builtin?`<button type="button" class="so-remove so-edit" data-copy-split="${k}">Customise</button>`:`<button type="button" class="so-remove so-edit" data-edit-split="${k}">Edit</button><button type="button" class="so-remove" data-remove-split="${k}">Remove</button>`}</span></span>
     </div>`).join('');
   const added=new Set(Object.values(state.customSplits||{}).map(s=>s.template));
   const tpl=Object.entries(SPLIT_TEMPLATES).map(([k,t])=>`
@@ -1661,11 +1775,11 @@ function renderSplitPicker(){
     </div>`).join('');
   document.getElementById('splitPick').innerHTML=cards+`
     <button type="button" class="split-add ${addSplitOpen?'open':''}" id="addSplitBtn"><span>+</span> Add split</button>
-    <div class="tpl-panel ${addSplitOpen?'open':''}"><div class="eyebrow">Templates</div>${tpl}</div>`;
+    <div class="tpl-panel ${addSplitOpen?'open':''}"><button type="button" class="btn se-build" id="buildSplitBtn">✎ Build your own split</button><div class="se-or">Pick any days, sessions and exercises – a 5-day split, Upper / Lower, Push / Pull / Legs or anything else.</div><div class="eyebrow" style="margin-top:16px">Or add a template</div>${tpl}</div>`;
 
   const pick=k=>{if(k===activeSplitKey())return;state.activeSplit=k;applySplitChange()};
   document.querySelectorAll('[data-split]').forEach(c=>{
-    c.addEventListener('click',e=>{if(e.target.closest('[data-remove-split]'))return;pick(c.dataset.split)});
+    c.addEventListener('click',e=>{if(e.target.closest('[data-remove-split],[data-edit-split],[data-copy-split]'))return;pick(c.dataset.split)});
     c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(c.dataset.split)}});
   });
   document.querySelectorAll('[data-remove-split]').forEach(b=>b.addEventListener('click',e=>{
@@ -1674,6 +1788,10 @@ function renderSplitPicker(){
     delete state.customSplits[k];if(state.activeSplit===k)state.activeSplit='highlow';applySplitChange();
   }));
   document.getElementById('addSplitBtn').addEventListener('click',()=>{addSplitOpen=!addSplitOpen;renderSplitPicker()});
+  document.querySelectorAll('[data-edit-split]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();seOpen(b.dataset.editSplit)}));
+  document.querySelectorAll('[data-copy-split]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const src=allSplits()[b.dataset.copySplit];seOpen(null);SE.fresh=false;SE.name=src.name+' (my version)';SE.days=SE_STARTS.current.days.call(null);
+    const s2=src.days,o={};SE_DAYS.forEach(d=>{const x=s2[d]||REST_DAY;o[d]={type:x.type||'REST',title:x.title||'',green:[...(x.green||[])],rx:{...(x.rx||{})}}});SE.days=o;seRender(true)}));
+  document.getElementById('buildSplitBtn')?.addEventListener('click',()=>seOpen(null));
   document.querySelectorAll('[data-add-split]').forEach(b=>b.addEventListener('click',()=>{
     const t=SPLIT_TEMPLATES[b.dataset.addSplit];if(!t)return;
     state.customSplits=state.customSplits||{};
