@@ -562,6 +562,10 @@ body.sm-lock .rest-pill{display:none}
 .sm-num small{font-size:24px;color:var(--muted);text-shadow:none;margin-left:4px}
 .sm-focus{margin-top:14px;font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .sm-name{font-family:var(--cond);font-weight:900;font-size:clamp(40px,11vw,64px);line-height:.92;text-transform:uppercase;margin-top:4px;overflow-wrap:anywhere}
+.sm-prog{margin-top:14px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(80,200,255,.12),rgba(80,200,255,.03));border:1px solid rgba(80,200,255,.35)}.sm-prog.up{border-color:rgba(90,230,150,.55);background:linear-gradient(135deg,rgba(90,230,150,.14),rgba(90,230,150,.03))}.sm-prog.dn{border-color:rgba(255,140,110,.55);background:linear-gradient(135deg,rgba(255,140,110,.14),rgba(255,140,110,.03))}
+.sm-prog-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.sm-prog-top button{border:1px solid var(--line);background:rgba(0,0,0,.25);color:inherit;font:inherit;font-size:10px;padding:4px 8px;border-radius:99px}
+.sm-prog b{display:block;font-size:28px;font-weight:900;margin-top:4px;letter-spacing:-.01em}.sm-prog small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.sm-rule{display:flex;gap:6px;margin-top:8px}.sm-rule i{font-style:normal;font-size:10px;font-weight:800;padding:3px 7px;border-radius:99px;background:rgba(255,255,255,.07)}
+.prog-hint{font-weight:800;color:var(--accent,#5ee6a0)}
 .sm-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .sm-rx{font-family:var(--cond);font-size:22px;font-weight:800;padding:6px 14px;border-radius:12px;background:var(--volt);color:var(--ink)}
 .sm-best{font-size:12px;font-weight:800;padding:9px 12px;border-radius:12px;border:1px solid var(--lineStrong);color:#dfe6d0}
@@ -684,6 +688,7 @@ body.sm-lock .rest-pill{display:none}
 .se-copy{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;font-size:12px;color:var(--muted)}.se-copy button{padding:6px 10px;font-size:12px}
 .se-delete{margin-top:18px;width:100%;border:1px solid rgba(255,93,115,.4);background:rgba(255,93,115,.08);color:#ff8a9a;border-radius:14px;padding:12px;font:inherit;font-weight:800;cursor:pointer}
 .se-toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:300;background:#c6ff1a;color:#081000;font-weight:900;padding:10px 16px;border-radius:12px}
+.ex-desc{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:13px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -856,6 +861,7 @@ body.sm-lock .rest-pill{display:none}
         <label id="primaryFieldLabel">Primary value<input id="primaryValue" inputmode="decimal" placeholder=""></label>
         <label id="secondaryFieldLabel">Secondary value<input id="secondaryValueUniversal" inputmode="decimal" placeholder=""></label>
       </div>
+      <div id="exDesc" class="ex-desc" style="display:none"></div>
       <label style="margin-top:12px">Notes<textarea id="logNotes" placeholder="What mattered on this set?"></textarea></label>
       <div class="btns"><button class="btn" id="recordSetUniversal">Record Set</button></div>
       <div id="setQueue" class="set-queue"></div>
@@ -1021,7 +1027,9 @@ let exerciseDefs={
   'Pogos':{metrics:['contacts','sets'],group:'Lower Power'},
   'Tib Raises':{metrics:['kg','reps'],group:'Lower Accessories'},
   'Belt Squat Hold':{metrics:['kg','time (s)'],group:'Mobility'},
-  'TRX Explosive Rows':{metrics:['reps','sets'],group:'Pull Power'}
+  'TRX Explosive Rows':{metrics:['reps','sets'],group:'Pull Power'},
+  'Kettlebell Circuit':{metrics:['time (min)','avg HR'],group:'Conditioning',desc:'1. Push-up into deadlift · 2. Swings · 3. Cleans · 4. Thrusters · 5. Rows · 6. Push-ups'},
+  'HIIT Circuit (5s)':{metrics:['time (min)','avg HR'],group:'Conditioning',desc:'5 reps each · DB 7.5 kg · KB 8 kg — DB clean & press · DB deadlift · KB row · KB swing · KB push-ups · Burpees'}
 };
 
 
@@ -1555,7 +1563,7 @@ function renderHomeSession(){
   const date=new Date(),key=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()],phase=phaseForDate(date).toLowerCase(),day=splitDayFor(date),list=orderedList([...new Set(day[phase]||day.amber||day.green||[])],date);
   const badge=document.getElementById('todayBadge');badge.className='badge '+(day.type==='HIGH'?'high':day.type==='LOW'?'low':'rest');badge.textContent='● '+day.type+' DAY';
   document.getElementById('todaySummary').textContent=(day.title?day.title+' · ':key+' · '+day.type.charAt(0)+day.type.slice(1).toLowerCase()+' day · ')+allSplits()[activeSplitKey()].short;
-  document.getElementById('homeSessionList').innerHTML=list.length?list.map((ex,i)=>`<div class="exercise-row" data-ex="${ex}"><span class="ex-num">${String(i+1).padStart(2,'0')}</span><div style="flex:1"><div class="name">${ex}</div><div class="meta">${focusForExercise(ex)}</div></div>${rxFor(day,ex)?`<span class="rx">${rxFor(day,ex)}</span>`:''}<span class="drag-handle" aria-label="Drag to reorder" title="Drag to reorder"><i></i><i></i><i></i></span></div>`).join('')+(state.exerciseOrder?.[activeSplitKey()]?.[key]?'<button type="button" class="order-reset" id="orderReset">Reset order</button>':'')+dayInfoHtml(day):'<div class="exercise-row"><div class="name">Rest / recovery</div></div>'+dayInfoHtml(day);
+  document.getElementById('homeSessionList').innerHTML=list.length?list.map((ex,i)=>`<div class="exercise-row" data-ex="${ex}"><span class="ex-num">${String(i+1).padStart(2,'0')}</span><div style="flex:1"><div class="name">${ex}</div><div class="meta">${focusForExercise(ex)}${(()=>{const g=progSuggest(ex,day);return g&&g.start?` · <b class="prog-hint">start ${fmtNum(g.start.w)} kg × ${g.P.aim}</b>`:''})()}</div></div>${rxFor(day,ex)?`<span class="rx">${rxFor(day,ex)}</span>`:''}<span class="drag-handle" aria-label="Drag to reorder" title="Drag to reorder"><i></i><i></i><i></i></span></div>`).join('')+(state.exerciseOrder?.[activeSplitKey()]?.[key]?'<button type="button" class="order-reset" id="orderReset">Reset order</button>':'')+dayInfoHtml(day):'<div class="exercise-row"><div class="name">Rest / recovery</div></div>'+dayInfoHtml(day);
   document.getElementById('sessionBox').innerHTML=list.length?list.map(x=>`<label style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)"><input type="checkbox" style="width:20px;margin:0"> <span>${x}</span></label>`).join(''):'<p class="sub">No planned training today.</p>';
   const hl=document.getElementById('homeSessionList');enableDragReorder(hl,date);
   document.getElementById('orderReset')?.addEventListener('click',()=>{resetExerciseOrder(date);renderHomeSession()});
@@ -1914,6 +1922,7 @@ function updateLogFields(){
   document.getElementById('secondaryFieldLabel').style.display=m.secondary?'block':'none';
   document.getElementById('secondaryFieldLabel').childNodes[0].nodeValue=m.secondary||'Secondary value';
   document.getElementById('secondaryValueUniversal').placeholder=m.secondary?`Enter ${m.secondary}`:'';
+  const dd=document.getElementById('exDesc'),ds=exerciseDefs[ex]?.desc;if(dd){dd.style.display=ds?'block':'none';dd.textContent=ds||''}
   renderSetQueue();
 }
 function renderSetQueue(){
@@ -2551,6 +2560,34 @@ function unitShort(m){const x=String(m||'').match(/\((.*)\)/);return x?x[1]:m}
 const SM={open:false,list:[],i:0,day:null,start:0,logged:[],pbs:[],clock:null,restLen:180};
 function todayUK(){return new Date().toLocaleDateString('en-GB')}
 function stepFor(m){return /time spent/.test(m)?1:/kg/.test(m)?2.5:/time \(s\)/.test(m)?.01:/km/.test(m)?.1:/distance \(m\)/.test(m)?.1:1}
+
+// ---- Auto progression: aim = top reps − 1. Hit the top = go up, one short = stay, 2+ short = drop.
+function isBeltLoaded(ex){return /^Weighted (Pull|Chin|Dip)|^Weighted Dips|^Dips|^Pull Ups/i.test(ex)}
+function progInc(ex){const o=state.progInc?.[ex];return o?+o:isBeltLoaded(ex)||/^Weighted Sit/i.test(ex)?1.25:2.5}
+function progRx(ex,day){
+  if(!isStrengthExercise(ex))return null;
+  const rx=rxFor(day,ex);if(!rx||/explosive/i.test(rx)||/Power/.test(focusForExercise(ex)))return null;
+  const m=String(rx).match(/(\d+)\s*×\s*(\d+)(?!\s*[–-]?\d*\s*(s\b|sec|min|m\b))/);if(!m)return null;
+  const R=+m[2];if(R!==4)return null;return {sets:+m[1],top:R,aim:Math.max(1,R-1)}}
+const e1rm=(w,r)=>r>0?w*(1+r/30):0, wFor=(e,r)=>e/(1+r/30);
+const rTo=(w,inc,mode)=>{const f=mode==='down'?Math.floor:mode==='up'?Math.ceil:Math.round;return Math.max(0,f(w/inc+1e-9)*inc)};
+function progNext(ex,w,r,P){ // next set from a logged set
+  const inc=progInc(ex),bw=isBeltLoaded(ex);w=+w;r=+r;
+  if(r>=P.top){return {w:bw?w+inc:Math.min(w+2*inc,Math.max(w+inc,rTo(wFor(e1rm(w,r),P.aim),inc,'down'))),why:`${r} reps – go up`,dir:1}}
+  if(r===P.aim)return {w,why:`${r} reps – spot on, stay`,dir:0};
+  const dw=bw?w-inc*(r<=P.aim-2?2:1):Math.min(w-inc,Math.max(w-2*inc,rTo(wFor(e1rm(w,r),P.aim),inc,'down')));
+  return {w:Math.max(0,dw),why:`${r} rep${r===1?'':'s'} – drop it`,dir:-1}}
+function progStart(ex,P){ // next session's opening weight from last session
+  const last=lastSetFor(ex);if(!last)return null;
+  const S=last.logs.filter(l=>l.metric==='kg'&&Number.isFinite(+l.value)&&l.secondary!==''&&l.secondary!=null).map(l=>({w:+l.value,r:+l.secondary}));if(!S.length)return null;
+  const inc=progInc(ex);
+  if(isBeltLoaded(ex)){const ok=S.filter(s=>s.r>=P.aim).sort((a,b)=>b.w-a.w)[0];if(ok)return {w:ok.r>=P.top?ok.w+inc:ok.w,from:last.date,how:ok.r>=P.top?`you got ${ok.r} on ${fmtNum(ok.w)} kg`:`you got ${ok.r} on ${fmtNum(ok.w)} kg`};const n=progNext(ex,S[0].w,S[0].r,P);return {w:n.w,from:last.date,how:`first set ${fmtNum(S[0].w)} × ${S[0].r}`}}
+  const best=S.reduce((a,s)=>e1rm(s.w,s.r)>e1rm(a.w,a.r)?s:a);const e=e1rm(best.w,best.r);
+  return {w:rTo(wFor(e,P.aim),inc,'down'),e,from:last.date,how:`best set ${fmtNum(best.w)} × ${best.r} → est. max ${fmtNum(Math.round(e*2)/2)} kg`}}
+function progSuggest(ex,day){const P=progRx(ex,day);if(!P)return null;const t=todayUK(),today=state.logs.filter(l=>l.exercise===ex&&(l.sessionDate||l.date)===t&&l.metric==='kg'&&l.secondary!==''&&l.secondary!=null);
+  const st=progStart(ex,P);
+  if(today.length){const L=today[today.length-1],n=progNext(ex,L.value,L.secondary,P);return {P,start:st,next:n.w,why:n.why,dir:n.dir,setNo:today.length+1}}
+  return st?{P,start:st,next:st.w,why:'opening weight',dir:0,setNo:1}:{P,start:null,next:null,setNo:1}}
 function lastSetFor(ex){
   const t=todayUK(),prev=state.logs.filter(l=>l.exercise===ex&&(l.sessionDate||l.date)!==t);
   if(!prev.length)return null;
@@ -2594,7 +2631,7 @@ function smRender(dir=0){
   const last=lastSetFor(ex);
   const lastTxt=last?last.logs.map(l=>`${l.value}${unitShort(l.metric)==='kg'?'kg':' '+unitShort(l.metric)}${l.secondary!==''&&l.secondary!=null?' × '+l.secondary:''}`).slice(0,4).join(' · '):'';
   const seed=todays.length?todays[todays.length-1]:last?last.logs[0]:null;
-  const best=bestForExercise(ex);
+  const best=bestForExercise(ex),PG=progSuggest(ex,SM.day);
   const inp=(k,label,val)=>`<div class="sm-field"><div class="sm-flabel">${label}</div><div class="sm-step">
       <button type="button" data-step="${k}" data-d="-1">−</button>
       <input id="sm_${k}" inputmode="decimal" value="${val??''}" placeholder="0">
@@ -2604,14 +2641,18 @@ function smRender(dir=0){
     <div class="sm-focus">${focusForExercise(ex)}</div>
     <div class="sm-name">${ex}</div>
     <div class="sm-chips">${rx?`<span class="sm-rx">${rx}</span>`:''}${best!=null?`<span class="sm-best">Best ${fmtNum(best)} ${unitShort(m.primary)}</span>`:''}</div>
+    ${PG?`<div class="sm-prog ${PG.dir>0?'up':PG.dir<0?'dn':''}"><div class="sm-prog-top"><span>${PG.setNo>PG.P.sets?'Extra set':'Set '+PG.setNo+' of '+PG.P.sets} · aim ${PG.P.aim} reps</span><button type="button" id="smInc">Jump ${fmtNum(progInc(ex))} kg</button></div>
+      ${PG.next!=null?`<b>${fmtNum(PG.next)} kg × ${PG.P.aim}</b><small>${PG.setNo===1?(PG.start?.how?'From last time: '+PG.start.how:''):PG.why}</small>`:`<b>Find a weight you get ${PG.P.aim} on</b><small>First time – log a set and it'll guide the rest</small>`}
+      <div class="sm-rule"><i>${PG.P.top} = up</i><i>${PG.P.aim} = stay</i><i>${Math.max(0,PG.P.aim-1)} = drop</i></div></div>`:''}
     ${last?`<div class="sm-last"><span>Last time · ${last.date}</span><b>${lastTxt}</b></div>`:'<div class="sm-last"><span>First time logging this</span><b>Set the benchmark.</b></div>'}
-    <div class="sm-fields">${inp('p',m.primary,seed&&seed.metric===m.primary?seed.value:'')}${m.secondary?inp('s',m.secondary,seed&&seed.secondary!==''?seed.secondary:''):''}</div>
+    <div class="sm-fields">${inp('p',m.primary,PG&&PG.next!=null?PG.next:seed&&seed.metric===m.primary?seed.value:'')}${m.secondary?inp('s',m.secondary,PG?PG.P.aim:seed&&seed.secondary!==''?seed.secondary:''):''}</div>
     <div class="sm-sets">${todays.length?todays.map((l,i)=>`<span class="sm-set"><em>${i+1}</em>${l.value}${l.secondary!==''&&l.secondary!=null?' × '+l.secondary:''}</span>`).join(''):'<span class="sm-none">No sets yet today</span>'}</div>
   </div>`;
   document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{
-    const k=b.dataset.step,input=document.getElementById('sm_'+k),metric=k==='p'?m.primary:m.secondary,st=stepFor(metric);
+    const k=b.dataset.step,input=document.getElementById('sm_'+k),metric=k==='p'?m.primary:m.secondary,st=metric==='kg'?progInc(ex):stepFor(metric);
     const v=Number(input.value)||0,nv=Math.max(0,v+st*Number(b.dataset.d));input.value=Math.round(nv*100)/100;
   }));
+  document.getElementById('smInc')?.addEventListener('click',()=>{state.progInc=state.progInc||{};state.progInc[ex]=progInc(ex)===2.5?1.25:2.5;save();smRender()});
   document.getElementById('smPrev').disabled=SM.i===0;
   document.getElementById('smNext').textContent=SM.i===SM.list.length-1?'✓':'›';
 }
